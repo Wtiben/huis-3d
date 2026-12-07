@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -95 640 1440" width="768" height="1728" font-family="Segoe UI, Arial, sans-serif">
+<style>
+  .wall { fill: #2b2b2b; }
+  .win { stroke: #3a8ee6; stroke-width: 8; }
+  .door { stroke: #b07a2a; stroke-width: 4; }
+  .pass { stroke: #999; stroke-width: 2; stroke-dasharray: 6 6; }
+  .assumed { stroke-dasharray: 8 6; opacity: .7; }
+  .swing { stroke: #b07a2a; stroke-width: 2; fill: none; }
+  .fix { fill: #9aa3ad; opacity: .6; }
+  .room { font-size: 17px; font-weight: 600; text-anchor: middle; fill: #222; }
+  .dim { font-size: 14px; text-anchor: middle; fill: #444; }
+  .note { font-size: 11px; text-anchor: middle; fill: #888; font-style: italic; }
+  .measured line { stroke: #d33; stroke-width: 2; }
+  .measured text { fill: #d33; font-size: 13px; text-anchor: middle; font-weight: 600; }
+  .compass { font-size: 15px; fill: #555; }
+  .stair { fill: #fff; stroke: #777; stroke-width: 1.5; }
+  .step { stroke: #999; stroke-width: 1; }
+  .arrow { stroke: #555; stroke-width: 2; }
+</style>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect x="-100" y="-95" width="640" height="1440" fill="#fff"/>
+<rect x="0" y="0" width="250" height="310" fill="#e2dfda"/>
+<text x="125" y="149" class="room">Woonkamer (voorzijde)</text>
+<text x="125" y="169" class="dim">250 × 310</text>
+<text x="125" y="185" class="note">breedte gemeten</text>
+<rect x="0" y="310" width="440" height="390" fill="#e2dfda"/>
+<text x="220" y="499" class="room">Woonkamer</text>
+<text x="220" y="519" class="dim">440 × 390</text>
+<text x="220" y="535" class="note">diepte 700 gemeten</text>
+<rect x="260" y="0" width="180" height="300" fill="#e2dfda"/>
+<text x="308" y="164" class="room">Gang</text>
+<text x="308" y="184" class="dim">180 × 300</text>
+<text x="308" y="200" class="note">gemeten</text>
+<rect x="0" y="710" width="218" height="225" fill="#e2dfda"/>
+<text x="109" y="816.5" class="room">Eethoek</text>
+<text x="109" y="836.5" class="dim">218 × 225</text>
+<text x="109" y="852.5" class="note">afgeleid</text>
+<rect x="218" y="710" width="222" height="225" fill="#e2dfda"/>
+<text x="329" y="816.5" class="room">Keuken</text>
+<text x="329" y="836.5" class="dim">222 × 225</text>
+<text x="329" y="852.5" class="note">gemeten</text>
+<rect x="212" y="965" width="228" height="138" fill="#d4d8dc"/>
+<text x="326" y="1028" class="room">Bijkeuken</text>
+<text x="326" y="1048" class="dim">228 × 138</text>
+<text x="326" y="1064" class="note">aanbouw 228 x 250 gemeten</text>
+<rect x="212" y="1103" width="88" height="112" fill="#d4d8dc"/>
+<rect x="310" y="1113" width="130" height="102" fill="#d4d8dc"/>
+<text x="375" y="1158" class="room">WC</text>
+<text x="375" y="1178" class="dim">130 × 102</text>
+<text x="375" y="1194" class="note">gemeten, hoek aangenomen</text>
+<rect x="25" y="700" width="193" height="10" fill="#e2dfda"/>
+<rect x="266" y="300" width="83" height="10" fill="#e2dfda"/>
+<rect x="248" y="935" width="83" height="7" fill="#e2dfda"/>
+<rect x="248" y="942" width="83" height="23" fill="#d4d8dc"/>
+<rect x="318" y="1103" width="70" height="10" fill="#d4d8dc"/>
+<rect x="380" y="750" width="60" height="170" class="fix"><title>keukenblok + bovenkastjes</title></rect>
+<rect x="278" y="690" width="100" height="10" class="fix"><title>radiator</title></rect>
+<rect x="0" y="800" width="8" height="100" class="fix"><title>radiator</title></rect>
+<rect x="30" y="0" width="150" height="8" class="fix"><title>radiator</title></rect>
+<rect x="225" y="1200" width="60" height="15" class="fix"><title>wasmachine-aansluiting</title></rect>
+<rect x="340" y="965" width="45" height="33" class="fix"><title>cv-ketel</title></rect>
+<polygon points="345,55 440,31 440,300 345,300" class="stair"><title>trap naar boven</title></polygon>
+<line x1="345" y1="72.5" x2="440" y2="58.5" class="step"/>
+<line x1="360" y1="90" x2="440" y2="84" class="step"/>
+<line x1="360" y1="107.5" x2="440" y2="107.5" class="step"/>
+<line x1="360" y1="125" x2="440" y2="125" class="step"/>
+<line x1="360" y1="142.5" x2="440" y2="142.5" class="step"/>
+<line x1="360" y1="160" x2="440" y2="160" class="step"/>
+<line x1="360" y1="177.5" x2="440" y2="177.5" class="step"/>
+<line x1="360" y1="195" x2="440" y2="195" class="step"/>
+<line x1="360" y1="212.5" x2="440" y2="212.5" class="step"/>
+<line x1="360" y1="230" x2="440" y2="230" class="step"/>
+<line x1="360" y1="247.5" x2="440" y2="247.5" class="step"/>
+<line x1="360" y1="265" x2="440" y2="265" class="step"/>
+<line x1="360" y1="282.5" x2="440" y2="282.5" class="step"/>
+<line x1="400" y1="75" x2="400" y2="280" class="arrow" marker-end="url(#arr)"/>
+<line x1="20" y1="-15" x2="190" y2="-15" class="win"><title>voorraam</title></line>
+<line x1="264" y1="-15" x2="352" y2="-15" class="door"><title>voordeur</title></line>
+<path d="M 264 -15 L 264 73 A 88 88 0 0 0 352 -15" class="swing "/>
+<polygon points="-20,0 20,0 20,-30 -20,-30" class="wall"><title>voorgevel</title></polygon>
+<polygon points="190,0 264,0 264,-30 190,-30" class="wall"><title>voorgevel</title></polygon>
+<polygon points="352,0 460,0 460,-30 352,-30" class="wall"><title>voorgevel</title></polygon>
+<polygon points="205,0 205,60 250,60 250,0" class="wall"><title>hoekje-voorkamer</title></polygon>
+<polygon points="-20,0 -20,935 0,935 0,0" class="wall"><title>bouwmuur-links</title></polygon>
+<polygon points="440,0 440,935 460,935 460,0" class="wall"><title>bouwmuur-rechts</title></polygon>
+<polygon points="440,965 440,1215 460,1215 460,965" class="wall"><title>bouwmuur-rechts-aanbouw</title></polygon>
+<line x1="45" y1="950" x2="205" y2="950" class="door"><title>openslaande tuindeuren</title></line>
+<path d="M 45 950 L 45 1110 A 160 160 0 0 0 205 950" class="swing "/>
+<line x1="248" y1="950" x2="331" y2="950" class="door"><title>deur naar bijkeuken</title></line>
+<path d="M 248 950 L 248 1033 A 83 83 0 0 0 331 950" class="swing "/>
+<polygon points="-20,965 45,965 45,935 -20,935" class="wall"><title>achtergevel</title></polygon>
+<polygon points="205,965 248,965 248,935 205,935" class="wall"><title>achtergevel</title></polygon>
+<polygon points="331,965 460,965 460,935 331,935" class="wall"><title>achtergevel</title></polygon>
+<line x1="25" y1="705" x2="218" y2="705" class="pass"><title>doorgang woonkamer - achterzone (balk erboven)</title></line>
+<polygon points="0,710 25,710 25,700 0,700" class="wall"><title>keuken-voorwand</title></polygon>
+<polygon points="218,710 440,710 440,700 218,700" class="wall"><title>keuken-voorwand</title></polygon>
+<polygon points="404.8997474683058,709.8997474683059 449.8997474683058,664.8997474683059 440.0002525316942,655.0002525316942 395.0002525316942,700.0002525316942" class="wall"><title>schuine-hoek</title></polygon>
+<polygon points="428.81040764008566,710.0104076400856 450.01040764008565,688.8104076400856 437.98959235991435,676.7895923599143 416.78959235991437,697.9895923599144" class="wall"><title>schuine-hoek-vulling</title></polygon>
+<polygon points="250,0 250,300 260,300 260,0" class="wall"><title>gang-zijwand</title></polygon>
+<line x1="266" y1="305" x2="349" y2="305" class="door"><title>deur gang - woonkamer</title></line>
+<path d="M 266 305 L 266 388 A 83 83 0 0 0 349 305" class="swing "/>
+<polygon points="250,310 266,310 266,300 250,300" class="wall"><title>gang-achterwand</title></polygon>
+<polygon points="349,310 440,310 440,300 349,300" class="wall"><title>gang-achterwand</title></polygon>
+<line x1="202" y1="975" x2="202" y2="1060" class="door"><title>achterdeur</title></line>
+<path d="M 202 975 L 117 975 A 85 85 0 0 0 202 1060" class="swing "/>
+<line x1="202" y1="1080" x2="202" y2="1150" class="win"><title>raam bijkeuken</title></line>
+<polygon points="192,965 192,975 212,975 212,965" class="wall"><title>aanbouw-zijgevel</title></polygon>
+<polygon points="192,1060 192,1080 212,1080 212,1060" class="wall"><title>aanbouw-zijgevel</title></polygon>
+<polygon points="192,1150 192,1215 212,1215 212,1150" class="wall"><title>aanbouw-zijgevel</title></polygon>
+<polygon points="192,1235 460,1235 460,1215 192,1215" class="wall"><title>aanbouw-achtergevel</title></polygon>
+<polygon points="300,1113 300,1215 310,1215 310,1113" class="wall"><title>wc-zijwand</title></polygon>
+<line x1="318" y1="1108" x2="388" y2="1108" class="door"><title>wc-deur</title></line>
+<path d="M 318 1108 L 318 1178 A 70 70 0 0 0 388 1108" class="swing "/>
+<polygon points="300,1113 318,1113 318,1103 300,1103" class="wall"><title>wc-voorwand</title></polygon>
+<polygon points="388,1113 440,1113 440,1103 388,1103" class="wall"><title>wc-voorwand</title></polygon>
+<line x1="356" y1="228" x2="356" y2="293" class="door"><title>kelderdeur</title></line>
+<path d="M 356 228 L 291 228 A 65 65 0 0 0 356 293" class="swing "/>
+<polygon points="353,90 353,228 359,228 359,90" class="wall"><title>kelderkast-wand</title></polygon>
+<polygon points="353,293 353,300 359,300 359,293" class="wall"><title>kelderkast-wand</title></polygon>
+<g class="measured"><line x1="0" y1="330" x2="440" y2="330"/><text x="220" y="325">440</text></g>
+<g class="measured"><line x1="20" y1="0" x2="20" y2="700"/><text x="15" y="350" transform="rotate(-90 15 350)">700</text></g>
+<g class="measured"><line x1="0" y1="120" x2="250" y2="120"/><text x="125" y="115">250</text></g>
+<g class="measured"><line x1="205" y1="75" x2="250" y2="75"/><text x="227.5" y="70">45</text></g>
+<g class="measured"><line x1="195" y1="0" x2="195" y2="60"/><text x="190" y="30" transform="rotate(-90 190 30)">60</text></g>
+<g class="measured"><line x1="218" y1="740" x2="440" y2="740"/><text x="329" y="735">222</text></g>
+<g class="measured"><line x1="425" y1="710" x2="425" y2="935"/><text x="420" y="822.5" transform="rotate(-90 420 822.5)">225</text></g>
+<g class="measured"><line x1="45" y1="915" x2="205" y2="915"/><text x="125" y="910">160</text></g>
+<g class="measured"><line x1="212" y1="985" x2="440" y2="985"/><text x="326" y="980">228</text></g>
+<g class="measured"><line x1="225" y1="965" x2="225" y2="1215"/><text x="220" y="1090" transform="rotate(-90 220 1090)">250</text></g>
+<g class="measured"><line x1="310" y1="1128" x2="440" y2="1128"/><text x="375" y="1123">130</text></g>
+<g class="measured"><line x1="425" y1="1113" x2="425" y2="1215"/><text x="420" y="1164" transform="rotate(-90 420 1164)">102</text></g>
+<g class="measured"><line x1="395" y1="700" x2="440" y2="655"/><text x="417.5" y="672.5">64</text></g>
+<text x="-80" y="-65" class="compass">↑ straat (voorgevel)</text>
+<text x="-80" y="1325" class="compass">↓ tuin</text>
+</svg>

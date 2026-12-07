@@ -1,0 +1,15 @@
+# Blender autosaves
+*.blend1
+.claude/settings.local.json
+node_modules/
+__pycache__/
+
+# Source photos and downloaded archives stay local only
+/*.jpg
+*.zip
+
+# Build output (rebuilt by plattegrond/build_model.py, make-viewer.mjs and build-site.mjs)
+/site/
+plattegrond/huis.glb
+plattegrond/huis.html
+plattegrond/huis.blend

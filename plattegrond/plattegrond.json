@@ -1,0 +1,681 @@
+{
+  "_info": "Grove plattegrond benedenverdieping, uit 20 foto's (5 dec 2026) plus opgemeten maten. Maten in cm. Oorsprong = binnenhoek voorgevel/linker bouwmuur, x naar rechts (oost), y naar achteren (tuin). Wanden: middellijn + dikte. Openingen: at = absolute x (liggende wand) of y (staande wand) waar de opening begint. Gemeten: binnenbreedte 440, woonkamer diep 700, voorstuk 250 breed met hoekje 45 x 60, keuken 222 x 225, tuindeuren 160, aanbouw 228 x 250, wc 130 x 102, schuine hoek woonkamer 64, gang 180 x 300. De rest is geschat.",
+  "wallHeight": 260,
+  "walls": [
+    {
+      "id": "voorgevel",
+      "from": [
+        -20,
+        -15
+      ],
+      "to": [
+        460,
+        -15
+      ],
+      "thickness": 30,
+      "openings": [
+        {
+          "type": "window",
+          "label": "voorraam",
+          "at": 20,
+          "width": 170,
+          "sill": 85,
+          "height": 150
+        },
+        {
+          "type": "door",
+          "label": "voordeur",
+          "at": 264,
+          "width": 88,
+          "height": 250
+        }
+      ]
+    },
+    {
+      "id": "hoekje-voorkamer",
+      "from": [
+        227.5,
+        0
+      ],
+      "to": [
+        227.5,
+        60
+      ],
+      "thickness": 45
+    },
+    {
+      "id": "bouwmuur-links",
+      "from": [
+        -10,
+        0
+      ],
+      "to": [
+        -10,
+        935
+      ],
+      "thickness": 20
+    },
+    {
+      "id": "bouwmuur-rechts",
+      "from": [
+        450,
+        0
+      ],
+      "to": [
+        450,
+        935
+      ],
+      "thickness": 20
+    },
+    {
+      "id": "bouwmuur-rechts-aanbouw",
+      "from": [
+        450,
+        965
+      ],
+      "to": [
+        450,
+        1215
+      ],
+      "thickness": 20
+    },
+    {
+      "id": "achtergevel",
+      "from": [
+        -20,
+        950
+      ],
+      "to": [
+        460,
+        950
+      ],
+      "thickness": 30,
+      "openings": [
+        {
+          "type": "door",
+          "label": "openslaande tuindeuren",
+          "at": 45,
+          "width": 160,
+          "height": 240
+        },
+        {
+          "type": "door",
+          "label": "deur naar bijkeuken",
+          "at": 248,
+          "width": 83,
+          "height": 211,
+          "interior": true,
+          "hinge": "end",
+          "leafAt": "-n"
+        }
+      ]
+    },
+    {
+      "id": "keuken-voorwand",
+      "from": [
+        0,
+        705
+      ],
+      "to": [
+        440,
+        705
+      ],
+      "thickness": 10,
+      "openings": [
+        {
+          "type": "passage",
+          "label": "doorgang woonkamer - achterzone (balk erboven)",
+          "at": 25,
+          "width": 193,
+          "height": 230
+        }
+      ]
+    },
+    {
+      "id": "schuine-hoek",
+      "from": [
+        399.95,
+        704.95
+      ],
+      "to": [
+        444.95,
+        659.95
+      ],
+      "thickness": 14,
+      "skirting": true
+    },
+    {
+      "id": "schuine-hoek-vulling",
+      "from": [
+        422.8,
+        704
+      ],
+      "to": [
+        444,
+        682.8
+      ],
+      "thickness": 17
+    },
+    {
+      "id": "gang-zijwand",
+      "from": [
+        255,
+        0
+      ],
+      "to": [
+        255,
+        300
+      ],
+      "thickness": 10
+    },
+    {
+      "id": "gang-achterwand",
+      "from": [
+        250,
+        305
+      ],
+      "to": [
+        440,
+        305
+      ],
+      "thickness": 10,
+      "openings": [
+        {
+          "type": "door",
+          "label": "deur gang - woonkamer",
+          "at": 266,
+          "width": 83,
+          "height": 211
+        }
+      ]
+    },
+    {
+      "id": "aanbouw-zijgevel",
+      "from": [
+        202,
+        965
+      ],
+      "to": [
+        202,
+        1215
+      ],
+      "thickness": 20,
+      "openings": [
+        {
+          "type": "door",
+          "label": "achterdeur",
+          "at": 975,
+          "width": 85,
+          "height": 211
+        },
+        {
+          "type": "window",
+          "label": "raam bijkeuken",
+          "at": 1080,
+          "width": 70,
+          "sill": 120,
+          "height": 70
+        }
+      ]
+    },
+    {
+      "id": "aanbouw-achtergevel",
+      "from": [
+        192,
+        1225
+      ],
+      "to": [
+        460,
+        1225
+      ],
+      "thickness": 20
+    },
+    {
+      "id": "wc-zijwand",
+      "from": [
+        305,
+        1113
+      ],
+      "to": [
+        305,
+        1215
+      ],
+      "thickness": 10
+    },
+    {
+      "id": "wc-voorwand",
+      "from": [
+        300,
+        1108
+      ],
+      "to": [
+        440,
+        1108
+      ],
+      "thickness": 10,
+      "openings": [
+        {
+          "type": "door",
+          "label": "wc-deur",
+          "at": 318,
+          "width": 70,
+          "height": 211
+        }
+      ]
+    },
+    {
+      "id": "kelderkast-wand",
+      "from": [
+        356,
+        90
+      ],
+      "to": [
+        356,
+        300
+      ],
+      "thickness": 6,
+      "openings": [
+        {
+          "type": "door",
+          "label": "kelderdeur",
+          "at": 228,
+          "width": 65,
+          "height": 190
+        }
+      ],
+      "svgOnly": true
+    }
+  ],
+  "rooms": [
+    {
+      "name": "Woonkamer (voorzijde)",
+      "rect": [
+        0,
+        0,
+        250,
+        310
+      ],
+      "floor": "laminaat",
+      "certainty": "breedte gemeten"
+    },
+    {
+      "name": "Woonkamer",
+      "rect": [
+        0,
+        310,
+        440,
+        700
+      ],
+      "floor": "laminaat",
+      "certainty": "diepte 700 gemeten"
+    },
+    {
+      "name": "Gang",
+      "rect": [
+        260,
+        0,
+        440,
+        300
+      ],
+      "floor": "laminaat",
+      "certainty": "gemeten",
+      "labelAt": [
+        308,
+        170
+      ]
+    },
+    {
+      "name": "Eethoek",
+      "rect": [
+        0,
+        710,
+        218,
+        935
+      ],
+      "floor": "laminaat",
+      "certainty": "afgeleid"
+    },
+    {
+      "name": "Keuken",
+      "rect": [
+        218,
+        710,
+        440,
+        935
+      ],
+      "floor": "laminaat",
+      "certainty": "gemeten"
+    },
+    {
+      "name": "Bijkeuken",
+      "rect": [
+        212,
+        965,
+        440,
+        1103
+      ],
+      "floor": "zwarte tegels",
+      "certainty": "aanbouw 228 x 250 gemeten"
+    },
+    {
+      "name": "",
+      "rect": [
+        212,
+        1103,
+        300,
+        1215
+      ],
+      "floor": "zwarte tegels",
+      "certainty": "",
+      "hideLabel": true
+    },
+    {
+      "name": "WC",
+      "rect": [
+        310,
+        1113,
+        440,
+        1215
+      ],
+      "floor": "zwarte tegels",
+      "certainty": "gemeten, hoek aangenomen"
+    },
+    {
+      "name": "",
+      "rect": [
+        25,
+        700,
+        218,
+        710
+      ],
+      "floor": "laminaat",
+      "certainty": "",
+      "hideLabel": true,
+      "threshold": true
+    },
+    {
+      "name": "",
+      "rect": [
+        266,
+        300,
+        349,
+        310
+      ],
+      "floor": "laminaat",
+      "certainty": "",
+      "hideLabel": true,
+      "threshold": true
+    },
+    {
+      "name": "",
+      "rect": [
+        248,
+        935,
+        331,
+        942
+      ],
+      "floor": "laminaat",
+      "certainty": "",
+      "hideLabel": true,
+      "threshold": true
+    },
+    {
+      "name": "",
+      "rect": [
+        248,
+        942,
+        331,
+        965
+      ],
+      "floor": "zwarte tegels",
+      "certainty": "",
+      "hideLabel": true,
+      "threshold": true
+    },
+    {
+      "name": "",
+      "rect": [
+        318,
+        1103,
+        388,
+        1113
+      ],
+      "floor": "zwarte tegels",
+      "certainty": "",
+      "hideLabel": true,
+      "threshold": true
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "keukenblok + bovenkastjes",
+      "rect": [
+        380,
+        750,
+        440,
+        920
+      ]
+    },
+    {
+      "name": "radiator",
+      "rect": [
+        278,
+        690,
+        378,
+        700
+      ]
+    },
+    {
+      "name": "radiator",
+      "rect": [
+        0,
+        800,
+        8,
+        900
+      ]
+    },
+    {
+      "name": "radiator",
+      "rect": [
+        30,
+        0,
+        180,
+        8
+      ]
+    },
+    {
+      "name": "wasmachine-aansluiting",
+      "rect": [
+        225,
+        1200,
+        285,
+        1215
+      ]
+    },
+    {
+      "name": "cv-ketel",
+      "rect": [
+        340,
+        965,
+        385,
+        998
+      ]
+    }
+  ],
+  "dimensions": [
+    {
+      "from": [
+        0,
+        330
+      ],
+      "to": [
+        440,
+        330
+      ],
+      "label": "440"
+    },
+    {
+      "from": [
+        20,
+        0
+      ],
+      "to": [
+        20,
+        700
+      ],
+      "label": "700"
+    },
+    {
+      "from": [
+        0,
+        120
+      ],
+      "to": [
+        250,
+        120
+      ],
+      "label": "250"
+    },
+    {
+      "from": [
+        205,
+        75
+      ],
+      "to": [
+        250,
+        75
+      ],
+      "label": "45"
+    },
+    {
+      "from": [
+        195,
+        0
+      ],
+      "to": [
+        195,
+        60
+      ],
+      "label": "60"
+    },
+    {
+      "from": [
+        218,
+        740
+      ],
+      "to": [
+        440,
+        740
+      ],
+      "label": "222"
+    },
+    {
+      "from": [
+        425,
+        710
+      ],
+      "to": [
+        425,
+        935
+      ],
+      "label": "225"
+    },
+    {
+      "from": [
+        45,
+        915
+      ],
+      "to": [
+        205,
+        915
+      ],
+      "label": "160"
+    },
+    {
+      "from": [
+        212,
+        985
+      ],
+      "to": [
+        440,
+        985
+      ],
+      "label": "228"
+    },
+    {
+      "from": [
+        225,
+        965
+      ],
+      "to": [
+        225,
+        1215
+      ],
+      "label": "250"
+    },
+    {
+      "from": [
+        310,
+        1128
+      ],
+      "to": [
+        440,
+        1128
+      ],
+      "label": "130"
+    },
+    {
+      "from": [
+        425,
+        1113
+      ],
+      "to": [
+        425,
+        1215
+      ],
+      "label": "102"
+    },
+    {
+      "from": [
+        395,
+        700
+      ],
+      "to": [
+        440,
+        655
+      ],
+      "label": "64"
+    }
+  ],
+  "stairs": [
+    {
+      "name": "trap naar boven",
+      "rect": [
+        360,
+        55,
+        440,
+        300
+      ],
+      "steps": 14,
+      "up": "+y",
+      "detailed": true,
+      "bottomSteps": 2,
+      "bottomWiden": 15,
+      "panel": {
+        "x": 356,
+        "thickness": 6
+      },
+      "cellarDoor": {
+        "at": 228,
+        "width": 65,
+        "height": 190
+      },
+      "winders": [
+        24,
+        14,
+        6
+      ],
+      "windTo": "wall"
+    }
+  ]
+}
