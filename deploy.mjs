@@ -26,7 +26,10 @@ try {
   git(dir, "init", "-q", "-b", "gh-pages");
   git(dir, "add", "-A");
   git(dir, "-c", "user.name=deploy", "-c", "user.email=deploy@localhost", "commit", "-q", "-m", `Site from ${source}`);
-  git(dir, "push", "-q", "--force", origin, "gh-pages");
+  // use the same credential helpers as this repo (it pins the GitHub account that owns the site)
+  let helpers = [];
+  try { helpers = git(ROOT, "config", "--local", "--get-all", "credential.helper").split(/\r?\n/); } catch { /* none set */ }
+  git(dir, ...helpers.flatMap((h) => ["-c", `credential.helper=${h}`]), "push", "-q", "--force", origin, "gh-pages");
   console.log(`Gepubliceerd naar gh-pages van ${origin}`);
 } finally {
   rmSync(dir, { recursive: true, force: true });
