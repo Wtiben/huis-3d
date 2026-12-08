@@ -1,0 +1,78 @@
+{
+  "id": "hoekkeuken",
+  "name": "Hoekkeuken met koelkast",
+  "description": "Keukenblok om de hoek, met inductiekookplaat.",
+  "rooms": [
+    {
+      "name": "Woonkamer (voorzijde)",
+      "rect": [
+        0,
+        0,
+        250,
+        310
+      ]
+    },
+    {
+      "name": "Woonkamer",
+      "rect": [
+        0,
+        310,
+        440,
+        700
+      ]
+    },
+    {
+      "name": "Gang",
+      "rect": [
+        260,
+        0,
+        440,
+        300
+      ]
+    },
+    {
+      "name": "Eethoek",
+      "rect": [
+        0,
+        710,
+        218,
+        935
+      ]
+    },
+    {
+      "name": "Keuken",
+      "rect": [
+        218,
+        710,
+        440,
+        935
+      ]
+    },
+    {
+      "name": "Bijkeuken",
+      "rect": [
+        212,
+        965,
+        440,
+        1103
+      ]
+    },
+    {
+      "name": "WC",
+      "rect": [
+        310,
+        1113,
+        440,
+        1215
+      ]
+    }
+  ],
+  "cam": [
+    -2.2,
+    2.7,
+    8.6,
+    3.3,
+    0.9,
+    8.2
+  ]
+}

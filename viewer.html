@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Huis benedenverdieping</title>
+<style>
+  :root { --panel: rgba(255,255,255,.94); --text: #222; --muted: #666; --accent: #2f6fd6; --gap: max(12px, env(safe-area-inset-top)); }
+  html, body { margin: 0; height: 100%; background: #eceae6; color: var(--text); font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
+  #app { position: fixed; inset: 0; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  #ui { position: fixed; top: var(--gap); left: 12px; right: 12px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+  #ui > * { pointer-events: auto; }
+  .chip { background: var(--panel); border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.15); padding: 8px 14px; text-decoration: none; color: var(--text); white-space: nowrap; }
+  #back { padding: 8px 12px; }
+  #back[hidden] { display: none; }
+  #title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #bWalk { margin-left: auto; background: var(--accent); color: #fff; font-weight: 600; }
+  body.walking #ui { display: none; }
+  #bExit { position: fixed; top: var(--gap); right: 12px; display: none; }
+  body.walking #bExit { display: block; }
+  #walkhint { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--panel); padding: 8px 14px;
+              border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: none; text-align: center; max-width: calc(100vw - 48px); transition: opacity .4s; }
+  /* touch walk mode: joystick bottom left (move), drag anywhere else to look around */
+  #stick { position: fixed; left: 24px; bottom: max(28px, env(safe-area-inset-bottom)); width: 120px; height: 120px; border-radius: 50%;
+           background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.8); box-shadow: 0 2px 12px rgba(0,0,0,.15); display: none; touch-action: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.95);
+          box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  body.walking.touch #stick { display: block; }
+  body.walking.touch #walkhint { bottom: 170px; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">Model laden…</div>
+<div id="ui">
+  <a id="back" class="chip" href="./" hidden aria-label="Alle ontwerpen">←</a>
+  <div id="title" class="chip">Benedenverdieping</div>
+  <button id="bWalk" class="chip">Rondlopen</button>
+</div>
+<button id="bExit" class="chip">✕ Stoppen</button>
+<div id="stick"><div id="knob"></div></div>
+<div id="walkhint"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+// Two ways to get the model: embedded (single-file huis.html, made by make-viewer.mjs) or, on the site,
+// loaded from designs/<id>/ next to this page (viewer.html?d=<id>).
+const GLB_BASE64 = "";
+const ROOMS_EMBED = null;
+let ROOMS = [];
+let startCam = null;
+// start view: the design's camera if it has one, else the overview of the whole floor
+function home() {
+  if (!startCam) return overview();
+  const v = startCam;
+  fly(new THREE.Vector3(v[0], v[1], v[2]), new THREE.Vector3(v[3], v[4], v[5]));
+} // plan rects in cm: three x = plan x / 100, three z = plan y / 100
+const params = new URLSearchParams(location.search);
+const devCamKey = () => `huis-cam:${params.get("d") ?? "los"}`;
+
+// ------------------------------------------------------------------ renderer, scene, post-processing
+const app = document.getElementById("app");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// near/far kept tight for depth precision (a wide range makes close faces flicker)
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 80);
+
+// Plain neutral backdrop so the model is the focus; image-based lighting from a neutral room environment
+scene.background = new THREE.Color(0xeceae6);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const hemi = new THREE.HemisphereLight(0xdfeaff, 0x7a6a55, 0.35);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: 4, type: THREE.HalfFloatType }));
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 10 });
+gtao.blendIntensity = 0.9;
+composer.addPass(gtao);
+// One AO pass at a middle sample count, used both while moving and at rest: switching between a cheap and a
+// full pass made the contact shadows shift slightly when the camera settled.
+composer.addPass(new OutputPass());
+// size the composer's buffers (and the AO pass) in device pixels: the render target above was made in CSS
+// pixels, which made everything look soft on phones and high-DPI screens until the first resize
+composer.setSize(innerWidth, innerHeight);
+
+// ------------------------------------------------------------------ render on demand
+// Nothing is drawn unless something changed; a still model costs no GPU time.
+// - invalidate(): something in the scene changed -> one new frame, shadows recomputed.
+// - camera motion (orbit, walk, presets): a frame per moved frame, same quality as at rest.
+renderer.shadowMap.autoUpdate = false; // shadows only change with the scene, not with the camera
+let needsRender = true;
+let aoWanted = true;
+function invalidate(shadows = true) {
+  needsRender = true;
+  if (shadows) renderer.shadowMap.needsUpdate = true;
+}
+const markMotion = () => { needsRender = true; };
+
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+// left = rotate, middle (hold the wheel) or right = pan, scroll = zoom
+orbit.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+// stop the browser's middle-click autoscroll (Firefox/Windows) from taking over the drag
+renderer.domElement.addEventListener("mousedown", (e) => { if (e.button === 1) e.preventDefault(); });
+orbit.addEventListener("change", markMotion);
+orbit.maxPolarAngle = Math.PI * 0.49;
+const walk = new PointerLockControls(camera, document.body);
+walk.addEventListener("change", markMotion);
+
+// ------------------------------------------------------------------ procedural textures
+const rnd = (() => { let s = 12345; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+function canvas(w, h = w) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
+function blotches(g, w, h, n, rMin, rMax, colors) {
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * w, y = rnd() * h, r = rMin + rnd() * (rMax - rMin);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, colors[Math.floor(rnd() * colors.length)]); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+}
+function specks(g, w, h, n, colors, size = 1.5) {
+  for (let i = 0; i < n; i++) { g.fillStyle = colors[Math.floor(rnd() * colors.length)]; g.fillRect(rnd() * w, rnd() * h, size * rnd() + 0.5, size * rnd() + 0.5); }
+}
+function tex(c, repeatColor = true) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (repeatColor) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+// Each returns { map, bump?, size: [metres u, metres v], rough }
+const TEX = {
+  plaster() {
+    const [c, g] = canvas(512); g.fillStyle = "#ebe8e1"; g.fillRect(0, 0, 512, 512);
+    blotches(g, 512, 512, 40, 40, 140, ["rgba(200,195,185,.05)", "rgba(255,255,255,.06)"]);
+    specks(g, 512, 512, 4000, ["rgba(0,0,0,.02)", "rgba(255,255,255,.04)"]);
+    const [b, bg] = canvas(256); bg.fillStyle = "#808080"; bg.fillRect(0, 0, 256, 256); specks(bg, 256, 256, 6000, ["#777", "#8a8a8a"], 2);
+    return { map: tex(c), bump: tex(b, false), bumpScale: 0.6, size: [2, 2], rough: 0.92 };
+  },
+  laminate() { // grey wood-look laminate: planks 19.3 x 128 cm along the length of the house
+    // canvas = 12 planks wide (2.316 m) x 2 plank lengths (2.56 m), so the repeat is hard to spot from afar
+    const N = 12, W = 2048, H = 2264, pw = W / N, [c, g] = canvas(W, H), [b, bg] = canvas(W, H);
+    bg.fillStyle = "#fff"; bg.fillRect(0, 0, W, H);
+    const plank = (x0, ya, yb) => {
+      // one plank from ya to yb (may run past the bottom edge; drawn again one repeat up so it wraps seamlessly)
+      // nearly uniform grey: only a small tone shift between planks, the life comes from the grain
+      const l = 45 + rnd() * 4, sat = 3 + rnd() * 2;
+      const streaks = [];
+      for (let k = 0; k < 120; k++) {                     // straight grain: long, slightly wavy lines
+        const pts = []; let x = x0 + rnd() * pw;
+        for (let y = ya; y <= yb + 40; y += 40) { x += (rnd() - 0.5) * 3; pts.push([Math.min(x0 + pw - 1, Math.max(x0 + 1, x)), y]); }
+        const dark = rnd() < 0.65;
+        streaks.push({ pts, w: 0.6 + rnd() * 2.2,
+          c: dark ? `rgba(50,46,42,${0.06 + rnd() * 0.12})` : `rgba(235,232,226,${0.05 + rnd() * 0.08})` });
+      }
+      // cathedral figure: nested arches pointing along the plank, one or two per plank
+      for (let a = 0, na = 1 + (rnd() < 0.6 ? 1 : 0); a < na; a++) {
+        const cx = x0 + pw * (0.3 + rnd() * 0.4), apex = ya + (yb - ya) * (0.1 + rnd() * 0.6);
+        const len = 260 + rnd() * 380, dir = rnd() < 0.5 ? 1 : -1;
+        for (let r = 0; r < 7; r++) {
+          const half = 10 + r * (pw * 0.06 + rnd() * 3), pts = [];
+          for (let t = -1; t <= 1.0001; t += 0.1) {
+            const x = cx + t * half + (rnd() - 0.5) * 1.2;
+            pts.push([Math.min(x0 + pw - 1, Math.max(x0 + 1, x)), apex + r * 14 * dir + dir * t * t * len]);
+          }
+          streaks.push({ pts, w: 1 + rnd() * 1.6, c: `rgba(50,46,42,${0.08 + rnd() * 0.1})` });
+        }
+      }
+      const knot = rnd() < 0.45 ? [x0 + pw * (0.25 + rnd() * 0.5), ya + (yb - ya) * rnd()] : null;
+      for (const off of [0, -H]) {
+        g.save(); g.beginPath(); g.rect(x0, ya + off, pw, yb - ya); g.clip();
+        g.fillStyle = `hsl(32, ${sat}%, ${l}%)`; g.fillRect(x0, ya + off, pw, yb - ya);
+        for (const st of streaks) {
+          g.strokeStyle = st.c; g.lineWidth = st.w; g.beginPath();
+          st.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y + off) : g.moveTo(x, y + off)));
+          g.stroke();
+        }
+        if (knot) {
+          const [kx, ky] = [knot[0], knot[1] + off];
+          const gr = g.createRadialGradient(kx, ky, 0, kx, ky, 9);
+          gr.addColorStop(0, "rgba(70,62,55,.35)"); gr.addColorStop(1, "rgba(70,62,55,0)");
+          g.fillStyle = gr; g.beginPath(); g.ellipse(kx, ky, 7, 16, 0, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
+      // V-groove look at the end joint
+      for (const y of [ya - H, ya, ya + H]) { g.fillStyle = "rgba(40,38,35,.35)"; g.fillRect(x0, y - 1, pw, 2); bg.fillStyle = "#000"; bg.fillRect(x0, y - 1, pw, 2); }
+    };
+    for (let col = 0; col < N; col++) {
+      const x0 = col * pw, j1 = rnd() * H, j2 = j1 + H / 2 + (rnd() - 0.5) * H * 0.3;
+      plank(x0, j1, j2);
+      plank(x0, j2, j1 + H);
+      g.fillStyle = "rgba(40,38,35,.35)"; g.fillRect(x0, 0, 1.5, H);      // groove along the long side
+      bg.fillStyle = "#000"; bg.fillRect(x0, 0, 2, H);
+    }
+    specks(g, W, H, 12000, ["rgba(0,0,0,.04)", "rgba(255,255,255,.04)"], 1.5);
+    return { map: tex(c), bump: tex(b, false), bumpScale: 0.8, size: [2.316, 2.56], rough: 0.5 };
+  },
+  blackTiles() { // 60 x 60 cm, canvas = 2 x 2 tiles
+    const [c, g] = canvas(1024), [b, bg] = canvas(1024);
+    g.fillStyle = "#4a4a48"; g.fillRect(0, 0, 1024, 1024); bg.fillStyle = "#000"; bg.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const v = 22 + rnd() * 10; g.fillStyle = `rgb(${v},${v + 2},${v + 5})`; g.fillRect(i * 512 + 3, j * 512 + 3, 506, 506);
+      bg.fillStyle = "#fff"; bg.fillRect(i * 512 + 3, j * 512 + 3, 506, 506);
+    }
+    blotches(g, 1024, 1024, 40, 40, 160, ["rgba(90,95,100,.12)", "rgba(0,0,0,.15)"]);
+    specks(g, 1024, 1024, 6000, ["rgba(120,125,130,.25)"], 1.5);
+    return { map: tex(c), bump: tex(b, false), bumpScale: 1.5, size: [1.2, 1.2], rough: 0.35 };
+  },
+  metroTiles() { // 30 x 7.5 cm glazed metro tiles in running bond; canvas 0.6 x 0.6 m = 2 x 8 tiles
+    return rectTiles(2, 8, true, 0.5);
+  },
+  stackTiles() { // 7.5 x 30 cm upright tiles, stacked (modern); canvas 0.6 x 0.6 m = 8 x 2 tiles
+    return rectTiles(8, 2, false, 0.5);
+  },
+  whiteTiles() { // 15 x 15 cm, canvas = 4 x 4 tiles; off-white glazed tiles, thin light-grey grout (photo)
+    const [c, g] = canvas(1024), [b, bg] = canvas(1024), T = 256, J = 3; // 256 px per tile, ~2 mm joint
+    g.fillStyle = "#cfcdc6"; g.fillRect(0, 0, 1024, 1024); bg.fillStyle = "#000"; bg.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const x = i * T + J, y = j * T + J, w = T - 2 * J, v = 241 + rnd() * 6;
+      g.fillStyle = `rgb(${v},${v},${v - 2})`; g.fillRect(x, y, w, w);
+      const gr = g.createRadialGradient(x + w * 0.35, y + w * 0.3, 0, x + w / 2, y + w / 2, w * 0.8);
+      gr.addColorStop(0, "rgba(255,255,255,.22)"); gr.addColorStop(1, "rgba(0,0,0,.025)"); g.fillStyle = gr; g.fillRect(x, y, w, w);
+      // slightly rounded glazed edge: a lighter rim and darker inner line
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, w - 2);
+      g.strokeStyle = "rgba(0,0,0,.05)"; g.lineWidth = 2; g.strokeRect(x + 4, y + 4, w - 8, w - 8);
+      bg.fillStyle = "#fff"; bg.fillRect(x + 2, y + 2, w - 4, w - 4);
+    }
+    specks(g, 1024, 1024, 4000, ["rgba(0,0,0,.025)"], 1.2);
+    return { map: tex(c), bump: tex(b, false), bumpScale: 0.6, size: [0.6, 0.6], rough: 0.18 };
+  },
+  brick() { // 21 x 5 cm bricks, 1 cm joints; canvas = 1.1 m x 0.6 m
+    const W = 1100, H = 600, [c, g] = canvas(W, H), [b, bg] = canvas(W, H);
+    g.fillStyle = "#b9b2a6"; g.fillRect(0, 0, W, H); bg.fillStyle = "#000"; bg.fillRect(0, 0, W, H);
+    for (let row = 0; row < 10; row++) {
+      const off = row % 2 ? 110 : 0;
+      for (let k = -1; k < 6; k++) {
+        const x = k * 220 + off + 5, y = row * 60 + 5;
+        const r = 120 + rnd() * 50, gg = 45 + rnd() * 25, bb = 30 + rnd() * 20;
+        g.fillStyle = `rgb(${r},${gg},${bb})`; g.fillRect(x, y, 210, 50);
+        bg.fillStyle = "#fff"; bg.fillRect(x, y, 210, 50);
+      }
+    }
+    blotches(g, W, H, 80, 10, 60, ["rgba(60,20,10,.25)", "rgba(200,120,90,.2)", "rgba(230,230,220,.15)"]);
+    specks(g, W, H, 9000, ["rgba(40,15,10,.3)", "rgba(220,200,180,.2)"], 2);
+    return { map: tex(c), bump: tex(b, false), bumpScale: 2, size: [1.1, 0.6], rough: 0.95 };
+  },
+};
+// rectangular glazed tiles: cols x rows on a 1024 px canvas, optional half-offset rows; light, thin grout.
+// Drawn near-white so the material colour can tint them.
+function rectTiles(cols, rows, offset, sizeM) {
+  const N = 1024, tw = N / cols, th = N / rows, J = 2.5;
+  const [c, g] = canvas(N), [b, bg] = canvas(N);
+  g.fillStyle = "#d8d6d1"; g.fillRect(0, 0, N, N); bg.fillStyle = "#000"; bg.fillRect(0, 0, N, N);
+  for (let r = 0; r < rows; r++) {
+    const off = offset && r % 2 ? tw / 2 : 0;
+    for (let k = -1; k <= cols; k++) {
+      const x = k * tw + off + J, y = r * th + J, w = tw - 2 * J, h = th - 2 * J;
+      const v = 244 + rnd() * 8;
+      g.fillStyle = `rgb(${v},${v},${v - 1})`; g.fillRect(x, y, w, h);
+      // handmade glaze: soft uneven sheen and a slightly darker, rounded edge
+      const gr = g.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, `rgba(255,255,255,${0.15 + rnd() * 0.15})`); gr.addColorStop(1, `rgba(0,0,0,${0.02 + rnd() * 0.04})`);
+      g.fillStyle = gr; g.fillRect(x, y, w, h);
+      g.strokeStyle = "rgba(0,0,0,.06)"; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      bg.fillStyle = "#fff"; bg.fillRect(x + 2, y + 2, w - 4, h - 4);
+    }
+  }
+  specks(g, N, N, 3000, ["rgba(0,0,0,.025)"], 1.2);
+  return { map: tex(c), bump: tex(b, false), bumpScale: 0.7, size: [sizeM, sizeM], rough: 0.12 };
+}
+const cache = {};
+const T = (k) => (cache[k] ??= TEX[k]());
+
+// Material name (from Blender) -> texture recipe
+const MATMAP = {
+  "Vloer laminaat": "laminate",
+  "Vloer tegels": "blackTiles", "Tegels wit": "whiteTiles", "Baksteen": "brick",
+};
+
+// World-space box projection UVs, so textures keep their real size on every box and wall.
+function boxUV(mesh, size) {
+  let geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+  mesh.updateWorldMatrix(true, false);
+  const pos = geo.attributes.position, n = pos.count, uv = new Float32Array(n * 2);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const P = [a, b, c];
+  for (let i = 0; i < n; i += 3) {
+    for (let k = 0; k < 3; k++) P[k].fromBufferAttribute(pos, i + k).applyMatrix4(mesh.matrixWorld);
+    nrm.subVectors(c, b).cross(new THREE.Vector3().subVectors(a, b));
+    const ax = Math.abs(nrm.x), ay = Math.abs(nrm.y), az = Math.abs(nrm.z);
+    for (let k = 0; k < 3; k++) {
+      const p = P[k]; let u, v;
+      if (ay >= ax && ay >= az) { u = p.x; v = p.z; } else if (ax >= az) { u = p.z; v = p.y; } else { u = p.x; v = p.y; }
+      uv[(i + k) * 2] = u / size[0]; uv[(i + k) * 2 + 1] = v / size[1];
+    }
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  mesh.geometry = geo;
+}
+
+// ------------------------------------------------------------------ load the model
+const ceilings = [], lamps = [], solids = []; // solids: what you can bump into while walking
+let center = new THREE.Vector3(2.2, 0, 6), bbox;
+
+const loader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/");
+loader.setDRACOLoader(draco);
+const loadFailed = (e) => { document.getElementById("loading").textContent = "Laden mislukt: " + (e?.message ?? e); };
+
+async function start() {
+  if (params.has("thumb")) document.getElementById("ui").style.display = "none"; // for dashboard thumbnails
+  if (GLB_BASE64) {
+    ROOMS = ROOMS_EMBED;
+    const bytes = Uint8Array.from(atob(GLB_BASE64), (ch) => ch.charCodeAt(0));
+    loader.parse(bytes.buffer, "", onModel, loadFailed);
+    return;
+  }
+  const base = `designs/${encodeURIComponent(params.get("d") || "basis")}/`;
+  try {
+    const info = await fetch(base + "design.json").then((r) => { if (!r.ok) throw new Error(`ontwerp niet gevonden (${r.status})`); return r.json(); });
+    ROOMS = info.rooms;
+    startCam = info.cam ?? null; // the design's own starting view (same as its dashboard thumbnail)
+    document.getElementById("title").textContent = info.name;
+    document.title = `${info.name} · Benedenverdieping`;
+    document.getElementById("back").hidden = false;
+  } catch (e) { loadFailed(e); return; }
+  // the house is shared by every design (cached by the browser), the furnishing is the design's own
+  try {
+    const [huis, inr] = await Promise.all([loader.loadAsync("huis/model.glb"), loader.loadAsync(base + "inrichting.glb")]);
+    const root = new THREE.Group();
+    root.add(huis.scene, inr.scene);
+    onModel({ scene: root });
+  } catch (e) { loadFailed(e); }
+}
+
+function onModel(gltf) {
+  const root = gltf.scene;
+  const upgraded = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = o.receiveShadow = true;
+    const m = o.material;
+    // "Tegels <colour>" (a design's tiles): tile texture, tinted with the colour the material carries
+    // "Tegels [patroon] <colour>" (a design's tiles): tile texture for the pattern, tinted with the material colour
+    const tinted = m.name.startsWith("Tegels");
+    const pattern = tinted ? (m.name.split(" ")[1] ?? "") : "";
+    const key = MATMAP[m.name] ?? (tinted ? ({ metro: "metroTiles", staand: "stackTiles" }[pattern] ?? "whiteTiles") : undefined);
+    if (key) {
+      const t = T(key);
+      boxUV(o, t.size);
+      if (!upgraded.has(m)) {
+        m.map = t.map; if (!tinted) m.color.set(0xffffff); m.roughness = t.rough; m.metalness = 0;
+        if (t.bump) { m.bumpMap = t.bump; m.bumpScale = t.bumpScale; }
+        m.needsUpdate = true; upgraded.set(m, true);
+      }
+    }
+    m.envMapIntensity = m.metalness > 0.5 ? 1.0 : 0.55;
+    if (m.name === "Glas") {
+      o.castShadow = false;
+      o.material = new THREE.MeshPhysicalMaterial({ color: 0xdfeef2, roughness: 0.02, metalness: 0, transparent: true, opacity: 0.18, envMapIntensity: 1.5, depthWrite: false });
+    }
+    if (o.name.startsWith("Plafond")) { ceilings.push(o); o.visible = false; }
+    else if (!o.name.startsWith("vloer")) solids.push(o);
+  });
+  scene.add(root);
+  setupDoors(root);
+  setupCutaway(root);
+
+  bbox = new THREE.Box3().setFromObject(root);
+  center = bbox.getCenter(new THREE.Vector3());
+
+  // Invisible shadow catcher under the model, so it doesn't float without a visible ground
+  const groundGeo = new THREE.PlaneGeometry(40, 40);
+  groundGeo.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(groundGeo, new THREE.ShadowMaterial({ opacity: 0.15 }));
+  ground.position.set(center.x, -0.03, center.z);
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Shadow camera fitted around the house
+  const r = bbox.getSize(new THREE.Vector3()).length() / 2 + 1;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: 60 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.target.position.copy(center);
+  setSun(14);
+
+  // Ceiling lamps: one per room, warm, only shown with the ceiling
+  for (const rm of ROOMS) {
+    const [x0, y0, x1, y1] = rm.rect;
+    const l = new THREE.PointLight(0xffd7a8, 0, 7, 2);
+    l.visible = false; // invisible lights are left out of the shaders entirely
+    l.position.set((x0 + x1) / 200, 2.35, (y0 + y1) / 200);
+    const area = (x1 - x0) * (y1 - y0) / 1e4;
+    l.userData.on = 2.5 + area * 0.9;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 8), new THREE.MeshBasicMaterial({ color: 0xfff2dd }));
+    bulb.position.copy(l.position); bulb.visible = false;
+    l.userData.bulb = bulb;
+    scene.add(l, bulb); lamps.push(l);
+  }
+
+  document.getElementById("loading").remove();
+  home();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("cam=")) { // huis.html#cam=x,y,z,tx,ty,tz (metres, three.js axes)
+    const v = h.split("&")[0].slice(4).split(",").map(Number);
+    fly(new THREE.Vector3(v[0], v[1], v[2]), new THREE.Vector3(v[3], v[4], v[5]));
+  } else if (h === "top") top();
+  else if (h === "walk") startWalk(false);
+  // dev server (live reload): come back to the same view after every reload
+  if (window.__HUIS_DEV && !h) {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(devCamKey()));
+      if (v) fly(new THREE.Vector3(v[0], v[1], v[2]), new THREE.Vector3(v[3], v[4], v[5]));
+    } catch { /* no saved view */ }
+  }
+  if (window.__HUIS_DEV) {
+    orbit.addEventListener("change", () => {
+      try { sessionStorage.setItem(devCamKey(), JSON.stringify([...camera.position.toArray(), ...orbit.target.toArray()])); } catch { /* storage off */ }
+    });
+  }
+  animate();
+}
+
+// ------------------------------------------------------------------ sun position (rough: front faces the street, garden at +z)
+function setSun(hour) {
+  const t = (hour - 7) / 12;                // 0 = morning, 1 = evening
+  const az = Math.PI * (0.15 + 0.7 * t);    // sweeps across the sky
+  const el = Math.sin(Math.PI * t) * 0.95 + 0.12;
+  const d = 25;
+  sun.position.set(center.x + Math.cos(az) * d * Math.cos(el), Math.sin(el) * d, center.z - Math.sin(az) * d * 0.6 + d * 0.3);
+  const warm = 1 - Math.sin(Math.PI * t);
+  sun.color.setHSL(0.09, 0.55 + warm * 0.3, 0.82 - warm * 0.12);
+  sun.intensity = 1.6 + Math.sin(Math.PI * t) * 2.2;
+  invalidate();
+}
+
+// ------------------------------------------------------------------ camera presets
+function fly(pos, target) {
+  exitWalk();
+  camera.position.copy(pos);
+  orbit.target.copy(target);
+  orbit.update();
+  markMotion();
+}
+function overview() {
+  // a tall, narrow screen (phone) sees less of the long house: step back until it fits
+  const k = camera.aspect < 1 ? Math.min(2.3, 0.95 / camera.aspect) : 1;
+  fly(new THREE.Vector3(center.x - 5 * k, 13 * k, center.z - 6 * k), center.clone().setY(0));
+}
+function top() { fly(new THREE.Vector3(center.x, 17, center.z + 0.01), center.clone().setY(0)); }
+
+function setCeiling(on) {
+  ceilings.forEach((c) => (c.visible = on));
+  lamps.forEach((l) => { l.intensity = on ? l.userData.on : 0; l.visible = on; l.userData.bulb.visible = on; });
+  invalidate();
+}
+
+// ------------------------------------------------------------------ walk mode
+// Desktop: pointer lock, mouse to look, WASD/arrows to move, click opens the door in the middle of the view.
+// Touch: joystick bottom left to move, drag anywhere else to look, tap a door to open it.
+const keys = {};
+const hint = document.getElementById("walkhint");
+const stick = { el: document.getElementById("stick"), knob: document.getElementById("knob"), id: null, x: 0, y: 0 };
+const look = new THREE.Euler(0, 0, 0, "YXZ");
+let walking = false, touchWalk = false, hintTimer = 0;
+function showHint(text, ms = 0) {
+  clearTimeout(hintTimer);
+  hint.textContent = text; hint.style.display = "block"; hint.style.opacity = "1";
+  if (ms) hintTimer = setTimeout(() => { hint.style.opacity = "0"; setTimeout(() => (hint.style.display = "none"), 400); }, ms);
+}
+function startWalk(lock = true) {
+  walking = true;
+  touchWalk = params.has("touch") || matchMedia("(pointer: coarse)").matches; // ?touch forces it (testing)
+  document.body.classList.add("walking");
+  document.body.classList.toggle("touch", touchWalk);
+  orbit.enabled = false;
+  setCeiling(true);
+  camera.position.set(1.0, 1.65, 6.2); // achter in de woonkamer, kijkend naar de straat
+  camera.lookAt(1.2, 1.4, 0);
+  look.setFromQuaternion(camera.quaternion);
+  markMotion();
+  if (touchWalk) showHint("Joystick = lopen · sleep om rond te kijken · tik op een deur", 4000);
+  else { showHint("Klik om rond te kijken · WASD = lopen · Esc = stoppen"); if (lock) walk.lock(); }
+}
+document.getElementById("bWalk").onclick = () => startWalk();
+document.getElementById("bExit").onclick = () => stopWalk();
+hint.onclick = () => walking && !touchWalk && walk.lock();
+walk.addEventListener("unlock", () => { if (walking && !touchWalk) showHint("Klik om verder te lopen · Esc = stoppen"); });
+walk.addEventListener("lock", () => (hint.style.display = "none"));
+function exitWalk() {
+  if (!walking) return;
+  walking = false;
+  if (walk.isLocked) walk.unlock();
+  hint.style.display = "none";
+  document.body.classList.remove("walking", "touch");
+  stick.x = stick.y = 0; stick.knob.style.transform = "";
+  orbit.enabled = true;
+}
+function stopWalk() { exitWalk(); setCeiling(false); home(); }
+addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "Escape" && walking) stopWalk();
+});
+addEventListener("keyup", (e) => (keys[e.code] = false));
+
+// joystick
+const STICK_R = 45;
+function stickMove(e) {
+  const r = stick.el.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const len = Math.hypot(dx, dy);
+  if (len > STICK_R) { dx *= STICK_R / len; dy *= STICK_R / len; }
+  stick.x = dx / STICK_R; stick.y = dy / STICK_R;
+  stick.knob.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+stick.el.addEventListener("pointerdown", (e) => { stick.id = e.pointerId; stick.el.setPointerCapture(e.pointerId); stickMove(e); });
+stick.el.addEventListener("pointermove", (e) => { if (e.pointerId === stick.id) stickMove(e); });
+const stickEnd = (e) => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; stick.knob.style.transform = ""; };
+stick.el.addEventListener("pointerup", stickEnd);
+stick.el.addEventListener("pointercancel", stickEnd);
+
+// drag to look (touch walk mode)
+let lookPtr = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { if (walking && touchWalk) lookPtr = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (!lookPtr || e.pointerId !== lookPtr.id) return;
+  look.y += (e.clientX - lookPtr.x) * 0.005;
+  look.x = THREE.MathUtils.clamp(look.x + (e.clientY - lookPtr.y) * 0.005, -1.3, 1.3);
+  lookPtr.x = e.clientX; lookPtr.y = e.clientY;
+  camera.quaternion.setFromEuler(look);
+  markMotion();
+});
+const lookEnd = (e) => { if (lookPtr && e.pointerId === lookPtr.id) lookPtr = null; };
+renderer.domElement.addEventListener("pointerup", lookEnd);
+renderer.domElement.addEventListener("pointercancel", lookEnd);
+
+// move the camera on the floor plane: fwd/side in metres, relative to where it looks
+const _f = new THREE.Vector3(), _r = new THREE.Vector3();
+// Collision: before a step, cast rays along it at knee and chest height; anything within BODY (walls, doors,
+// cabinets, the stairs) blocks it. A blocked step is retried per axis, so you slide along a wall.
+const BODY = 0.25, _ray = new THREE.Raycaster(), _d = new THREE.Vector3(), _o = new THREE.Vector3();
+function blocked(dx, dz) {
+  const len = Math.hypot(dx, dz);
+  if (!len) return false;
+  _d.set(dx / len, 0, dz / len);
+  _ray.far = len + BODY;
+  for (const h of [0.35, 1.1]) {
+    _o.set(camera.position.x, h, camera.position.z);
+    _ray.set(_o, _d);
+    if (_ray.intersectObjects(solids, false).some((hit) => visibleChain(hit.object))) return true;
+  }
+  return false;
+}
+function walkStep(fwd, side) {
+  camera.getWorldDirection(_f); _f.y = 0; _f.normalize();
+  _r.crossVectors(_f, camera.up).normalize();
+  const dx = _f.x * fwd + _r.x * side, dz = _f.z * fwd + _r.z * side;
+  if (!blocked(dx, dz)) camera.position.x += dx, camera.position.z += dz;
+  else if (!blocked(dx, 0)) camera.position.x += dx;
+  else if (!blocked(0, dz)) camera.position.z += dz;
+  else return;
+  camera.position.y = 1.65;
+  markMotion();
+}
+
+// ------------------------------------------------------------------ doors: click / tap to open and close
+// Leaf nodes carry glTF extras from Blender: door id, hinge (plan cm), leafDir (hinge -> free edge, closed)
+// and openDir (side it swings to). Each door's nodes move into a pivot group at the hinge.
+const doors = new Map();
+const OPEN_ANGLE = THREE.MathUtils.degToRad(92);
+function setupDoors(root) {
+  root.updateMatrixWorld(true);
+  const nodes = [];
+  root.traverse((o) => { if (o.userData && o.userData.door) nodes.push(o); });
+  for (const o of nodes) {
+    const d = o.userData;
+    let door = doors.get(d.door);
+    if (!door) {
+      const pivot = new THREE.Group();
+      pivot.position.set(d.hinge[0] / 100, 0, d.hinge[1] / 100);
+      scene.add(pivot);
+      pivot.updateMatrixWorld(true);
+      // plan (x, y) maps to three (x, z); turning leafDir towards openDir is a negative rotation about +y
+      // when openDir is leafDir turned +90 degrees in plan coordinates
+      const cross = d.leafDir[0] * d.openDir[1] - d.leafDir[1] * d.openDir[0];
+      door = { id: d.door, pivot, sign: cross > 0 ? -1 : 1, angle: 0, target: 0 };
+      doors.set(d.door, door);
+    }
+    door.pivot.attach(o);
+    o.traverse((c) => (c.userData.doorRef = door));
+  }
+  // huis.html#...&open opens every door right away (handy for checking)
+  if (location.hash.includes("open")) for (const d of doors.values()) d.target = OPEN_ANGLE;
+}
+const ray = new THREE.Raycaster();
+const visibleChain = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function doorAt(x, y) {
+  ray.setFromCamera({ x, y }, camera);
+  for (const hit of ray.intersectObjects(scene.children, true)) {
+    const o = hit.object;
+    if (!visibleChain(o) || o.material?.isShadowMaterial) continue;
+    if (o.userData.doorRef) return o.userData.doorRef;
+    if (o.material?.transparent) continue; // look through window glass
+    return null;                           // something else is in front
+  }
+  return null;
+}
+function toggleDoor(door) { door.target = door.target ? 0 : OPEN_ANGLE; invalidate(); }
+let down = null;
+renderer.domElement.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!down || walk.isLocked) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  down = null;
+  if (moved > 6) return; // that was a drag to orbit, not a tap
+  const door = doorAt((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (door) toggleDoor(door);
+});
+// in walk mode the mouse is captured: a click opens the door in the middle of the view
+document.addEventListener("mousedown", () => {
+  if (!walk.isLocked) return;
+  const door = doorAt(0, 0);
+  if (door) toggleDoor(door);
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (walk.isLocked || e.buttons) return;
+  const door = doorAt((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  renderer.domElement.style.cursor = door ? "pointer" : "";
+});
+
+// ------------------------------------------------------------------ cutaway: walls that hide the view fade out
+// In orbit view, a wall (with everything set into it: frames, doors, glass, tiles, skirting) that stands between
+// the camera and the point it looks at fades out over ~0.4 s, and back in when it no longer blocks the view.
+// Looking down over a wall keeps it. Margins differ for fading in and out, so a wall never flickers at the edge.
+const cutWalls = [];
+const FADE_RATE = 5;           // per second
+const CUT_ALPHA = 0.0;         // how far a blocking wall fades
+function setupCutaway(root) {
+  root.updateMatrixWorld(true);
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const walls = meshes.filter((o) => !Array.isArray(o.material) && o.material.name === "Wand");
+  const box = new THREE.Box3(), c = new THREE.Vector3(), col = new THREE.Vector3();
+  for (const w of walls) {
+    w.geometry.computeBoundingBox();
+    const g = w.geometry.boundingBox;
+    const centre = g.getCenter(new THREE.Vector3()).applyMatrix4(w.matrixWorld);
+    const axes = [0, 1, 2].map((i) => {
+      col.setFromMatrixColumn(w.matrixWorld, i);
+      const len = col.length();
+      const half = ((g.max.getComponent(i) - g.min.getComponent(i)) / 2) * len;
+      return { u: col.clone().divideScalar(len), half };
+    });
+    // vertical axis = the one most aligned with world up; of the other two, the thin one is the wall normal
+    const vi = axes.reduce((b, a, i) => (Math.abs(a.u.y) > Math.abs(axes[b].u.y) ? i : b), 0);
+    const hor = axes.filter((_, i) => i !== vi).sort((a, b) => a.half - b.half);
+    cutWalls.push({ wall: w, centre, n: hor[0].u.clone().setY(0).normalize(), thick: hor[0].half,
+      a: hor[1].u.clone().setY(0).normalize(), len: hor[1].half, top: centre.y + axes[vi].half,
+      all: axes, members: [w], alpha: 1, cut: false });
+  }
+  // everything whose centre lies inside a wall's slab (+5 cm) belongs to that wall
+  const inSlab = (cw, p) => cw.all.every(({ u, half }) => Math.abs(c.copy(p).sub(cw.centre).dot(u)) <= half + 0.05);
+  const isWall = new Set(walls);
+  for (const o of meshes) {
+    if (isWall.has(o) || o.name.startsWith("Plafond") || o.name.startsWith("vloer")) continue;
+    box.setFromObject(o);
+    const p = box.getCenter(new THREE.Vector3());
+    const cw = cutWalls.find((cw) => inSlab(cw, p));
+    if (cw) cw.members.push(o);
+  }
+  // own materials per member, so fading one wall does not fade others that share a material
+  for (const cw of cutWalls) {
+    for (const o of cw.members) {
+      const one = (m) => { const k = m.clone(); k.userData.base = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite }; return k; };
+      o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+    }
+  }
+}
+// faded walls stay in the shadow pass (lighting does not jump) but leave the AO pass (no dark ghosts)
+const _ov = gtao.overrideVisibility.bind(gtao);
+gtao.overrideVisibility = function () {
+  _ov();
+  for (const cw of cutWalls) if (cw.alpha < 0.6) for (const o of cw.members) o.visible = false;
+};
+const _cC = new THREE.Vector3(), _cT = new THREE.Vector3(), _cX = new THREE.Vector3();
+function blocksView(cw, C, T) {
+  const slack = cw.cut ? 0.4 : 0;                       // hysteresis: a faded wall needs a clearer view to return
+  const dC = _cX.copy(C).sub(cw.centre).dot(cw.n), dT = _cX.copy(T).sub(cw.centre).dot(cw.n);
+  if (Math.abs(dC) <= cw.thick || Math.sign(dC) === Math.sign(dT)) return false;   // not between camera and target
+  const t = dC / (dC - dT);
+  _cX.copy(C).lerp(T, t);                               // where the line of sight crosses the wall's plane
+  if (Math.abs(_cX.clone().sub(cw.centre).dot(cw.a)) > cw.len + 0.6 + slack) return false; // passes beside it
+  return _cX.y < cw.top + 0.3 + slack;                  // below the top: the wall is in the way
+}
+function updateCutaway(dt) {
+  if (!cutWalls.length) return;
+  _cC.copy(camera.position); _cT.copy(orbit.target);
+  let changed = false;
+  for (const cw of cutWalls) {
+    cw.cut = !walking && blocksView(cw, _cC, _cT);
+    const target = cw.cut ? CUT_ALPHA : 1;
+    if (cw.alpha === target) continue;
+    const step = params.has("thumb") ? 1 : FADE_RATE * dt; // thumbnails: no time passes in headless capture
+    cw.alpha = Math.abs(target - cw.alpha) <= step ? target : cw.alpha + Math.sign(target - cw.alpha) * step;
+    const a = cw.alpha * cw.alpha * (3 - 2 * cw.alpha); // smoothstep: eases in and out
+    for (const o of cw.members) {
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        const b = m.userData.base;
+        const fading = cw.alpha < 1;
+        if (m.transparent !== (fading || b.transparent)) { m.transparent = fading || b.transparent; m.needsUpdate = true; }
+        m.opacity = b.opacity * a;
+        m.depthWrite = b.depthWrite && a > 0.5;
+      }
+    }
+    changed = true;
+  }
+  if (changed) invalidate(false);
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  for (const d of doors.values()) {
+    if (d.angle === d.target) continue;
+    const diff = d.target - d.angle;
+    d.angle = Math.abs(diff) < 1e-3 ? d.target : d.angle + diff * Math.min(1, dt * 7);
+    d.pivot.rotation.y = d.sign * d.angle;
+    invalidate(); // the leaf moves, so its shadow does too
+  }
+  if (walking && touchWalk) {
+    if (stick.x || stick.y) walkStep(-stick.y * 1.4 * dt, stick.x * 1.4 * dt);
+  } else if (walking && walk.isLocked) {
+    const sp = (keys.ShiftLeft || keys.ShiftRight ? 3 : 1.4) * dt;
+    const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    const side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    if (fwd || side) walkStep(sp * fwd, sp * side);
+  } else if (!walking) {
+    orbit.update(); // fires "change" (-> markMotion) only while the camera actually moves or damps out
+  }
+  updateCutaway(dt);
+  if (!needsRender) return; // idle: no GPU work at all
+  needsRender = false;
+  gtao.enabled = aoWanted;
+  composer.render();
+}
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
+  invalidate(false);
+});
+start();
+</script>
+</body>
+</html>

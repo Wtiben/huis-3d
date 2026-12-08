@@ -1,0 +1,32 @@
+[
+  {
+    "id": "basis",
+    "name": "Huidige situatie",
+    "description": "De benedenverdieping zoals hij nu is."
+  },
+  {
+    "id": "kookplaat-oven",
+    "name": "Kookplaat en oven onder de kap",
+    "description": "Huidige keuken, met kookplaat, inbouwoven en koelkast."
+  },
+  {
+    "id": "hoekkeuken",
+    "name": "Hoekkeuken met koelkast",
+    "description": "Keukenblok om de hoek, met inductiekookplaat."
+  },
+  {
+    "id": "hoekkeuken-koelkast-rechts",
+    "name": "Hoekkeuken, koelkast rechts",
+    "description": "Hoekkeuken tot aan de doorgang, koelkast naast de deur."
+  },
+  {
+    "id": "modern",
+    "name": "Moderne greeploze keuken",
+    "description": "Vrije indeling: greeploos kasjmier, open planken, koelkastkolom."
+  },
+  {
+    "id": "schiereiland",
+    "name": "Schiereiland met barkrukken",
+    "description": "Kookplaat en oven onder de kap, schiereiland bij de doorgang, inbouwkoelkast achterin."
+  }
+]
