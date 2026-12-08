@@ -1,0 +1,185 @@
+{
+  "name": "Hoekkeuken, koelkast rechts",
+  "description": "Hoekkeuken tot aan de doorgang, koelkast naast de deur.",
+  "order": 15,
+  "extends": "basis",
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  },
+  "inrichting": {
+    "keuken": [
+      {
+        "langs": {
+          "x": 440,
+          "y": 770,
+          "richting": "+y",
+          "kijkt": "-x"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "lade+deur"
+          },
+          {
+            "breedte": 45,
+            "indeling": "deur"
+          }
+        ],
+        "bovenkasten": [
+          {
+            "van": 0,
+            "breedte": 60
+          }
+        ],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "overstek": 2,
+          "diepte": 62,
+          "van": -60,
+          "tot": 105
+        },
+        "spoelbak": {
+          "midden": 85,
+          "gat": [
+            38,
+            36
+          ]
+        }
+      },
+      {
+        "langs": {
+          "x": 440,
+          "y": 710,
+          "richting": "-x",
+          "kijkt": "+y"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "hoek"
+          },
+          {
+            "breedte": 60,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 50,
+            "indeling": "deur"
+          },
+          {
+            "breedte": 52,
+            "indeling": "lade+deur"
+          }
+        ],
+        "bovenkasten": [],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "diepte": 62,
+          "van": 62,
+          "tot": 222
+        }
+      }
+    ],
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          855,
+          90.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          855,
+          90.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ],
+        "rotate": -90
+      },
+      {
+        "asset": "kookplaat-inductie",
+        "at": [
+          350,
+          741,
+          90
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 58
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "afzuigkap-schouw",
+        "at": [
+          350,
+          710,
+          155
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 60,
+          "d": 48,
+          "h": 105
+        },
+        "stretch": true,
+        "anchor": "back-bottom"
+      },
+      {
+        "asset": "koelkast-zwart",
+        "at": [
+          440,
+          905.5,
+          0
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 60,
+          "h": 185
+        },
+        "anchor": "back-bottom"
+      }
+    ]
+  }
+}

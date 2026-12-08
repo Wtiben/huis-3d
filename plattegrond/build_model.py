@@ -8,6 +8,7 @@ Gebruik (headless):
 Of in Blender: Scripting > open dit bestand > Run Script.
 Maten in cm in plattegrond-coordinaten (x = oost, y = naar de tuin, z = omhoog); 1 Blender-eenheid = 1 m.
 """
+import json
 import math
 import os
 import runpy
@@ -226,38 +227,9 @@ for s in plan.get("stairs", []):
         detail.staircase(s, plan.get("wallHeight", 260), col, M["trap"], M["leuning"], M["kozijn"], M["deur"],
                          M["beslag"], M["donker"])
 
-# ---------------------------------------------------------------- kitchen (east wall x=440, y 710..935)
+# ---------------------------------------------------------------- boxing above the hood (house, photo 20261205_143237)
 KX = 440
-abox("tegels oostwand", KX - 1, 710, KX, 935, 0, 150, M["tegel"])
-abox("tegels voorwand", 218, 710, KX, 711, 0, 150, M["tegel"])
-abox("tegels achterwand", 350, 934, KX, 935, 0, 150, M["tegel"])
-
-abox("keuken plint", KX - 55, 770, KX, 935, 0, 10, M["kast"])
-abox("onderkasten", KX - 60, 770, KX, 935, 10, 87, M["kast"])
-units = [(770, 830, True), (830, 880, False), (880, 935, True)]
-for i, (y0, y1, drawer) in enumerate(units, 1):
-    fx0, fx1 = KX - 61.5, KX - 60
-    if drawer:
-        abox(f"lade {i}", fx0, y0 + 0.5, fx1, y1 - 0.5, 72, 86.5, M["front"])
-        abox(f"lade {i} greep", fx0 - 2, (y0 + y1) / 2 - 8, fx0, (y0 + y1) / 2 + 8, 79, 80.5, M["rvs"])
-        abox(f"deur onderkast {i}", fx0, y0 + 0.5, fx1, y1 - 0.5, 11, 71, M["front"])
-        abox(f"deur onderkast {i} greep", fx0 - 2, (y0 + y1) / 2 - 8, fx0, (y0 + y1) / 2 + 8, 64, 65.5, M["rvs"])
-    else:
-        abox(f"deur onderkast {i}", fx0, y0 + 0.5, fx1, y1 - 0.5, 11, 86.5, M["front"])
-        abox(f"deur onderkast {i} greep", fx0 - 2, (y0 + y1) / 2 - 8, fx0, (y0 + y1) / 2 + 8, 79, 80.5, M["rvs"])
-abox("aanrechtblad", KX - 62, 768, KX, 935, 87, 90, M["blad"])
-abox("spoelbak", KX - 52, 834, KX - 12, 876, 89.6, 90.4, M["rvs"])
-abox("kraan voet", KX - 8, 852, KX - 4, 858, 90, 112, M["rvs"])
-abox("kraan uitloop", KX - 26, 853.5, KX - 4, 856.5, 109, 112, M["rvs"])
-
-for name, y0, y1 in (("bovenkast links", 770, 830), ("bovenkast rechts", 873, 935)):
-    abox(name, KX - 35, y0, KX, y1, 150, 215, M["kast"])
-    abox(name + " front", KX - 36.5, y0 + 0.5, KX - 35, y1 - 0.5, 150.5, 214.5, M["front"])
-    abox(name + " greep", KX - 38.5, (y0 + y1) / 2 - 8, KX - 36.5, (y0 + y1) / 2 + 8, 156, 157.5, M["rvs"])
-
-abox("afzuigkap kap", KX - 50, 712, KX, 770, 150, 158, M["rvs"])
-abox("afzuigkap schouw", KX - 25, 728, KX, 754, 158, 215, M["rvs"])
-abox("koof boven kap", KX - 40, 710, KX, 770, 215, plan.get("wallHeight", 260), M["wit"])
+abox("koof boven kap", KX - 35, 710, KX, 802, 220, plan.get("wallHeight", 260), M["wit"])
 
 # ---------------------------------------------------------------- radiators from the plan
 def wall_side(rect):
@@ -352,23 +324,118 @@ for w in plan["walls"]:
     off = w["thickness"] / 2 + 0.75
     obox("plint", (ax + bx) / 2 - nx * off, (ay + by) / 2 - ny * off, ux, uy, L - 3, 1.5, 0, 7, M["plint"])
 
+# ---------------------------------------------------------------- downloaded models (assets/models/<id>.glb)
+# plan["assets"]: [{ "asset": "<id>", "at": [x, y, z], "facing": "-x", "size": {"h": 30}, "anchor": "bottom",
+#                    "rotate": 0, "hide": ["<object name>", ...] }]
+#   at       plan cm; z is the height of the anchor point
+#   facing   direction the model's front looks to in the plan ("+x", "-x", "+y", "-y" or degrees); glTF models
+#            usually face their +Z, which is taken as their front
+#   size     target size in cm: w (across the front), d (depth), h (height); with several the smallest fit wins,
+#            unless "stretch": true, which scales each given axis to its own size
+#   anchor   "bottom" (bottom centre at `at`), "top" (top centre: a sink hanging in the counter), "back" (centre of
+#            the back face) or "back-bottom" (bottom of the back face: wall mounted things hung at a height)
+#   rotate   extra degrees around the vertical, for models whose front is not their +Z
+#   hide     names of objects built here that this model replaces (e.g. the simple tap)
+ASSET_DIR = os.path.join(os.path.dirname(HERE), "assets", "models")
+
+
+def place_asset(spec):
+    path = os.path.join(ASSET_DIR, spec["asset"] + ".glb")
+    if not os.path.exists(path):
+        print(f"ASSET ONTBREEKT: {path}")
+        return
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:  # move into the model collection, out of whatever the importer chose
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        col.objects.link(o)
+    roots = [o for o in new if o.parent not in new]
+    pivot = bpy.data.objects.new("asset " + spec["asset"], None)
+    col.objects.link(pivot)
+    for o in roots:
+        o.parent = pivot
+    bpy.context.view_layer.update()
+    meshes = [o for o in new if o.type == "MESH"]
+    import mathutils
+    pts = [o.matrix_world @ mathutils.Vector(c) for o in meshes for c in o.bound_box]
+    lo = mathutils.Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = mathutils.Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    dims = hi - lo  # Blender axes of the model as imported: x = width, -y = front (glTF +Z), z = height
+    want = spec.get("size", {})
+    ratios = [want[k] * S / v for k, v in (("w", dims.x), ("d", dims.y), ("h", dims.z)) if k in want and v > 0]
+    k = min(ratios) if ratios else 1.0
+    # anchor point in the model's own frame, then move it to the origin before scaling and turning
+    anchor = spec.get("anchor", "bottom")
+    ax = (lo.x + hi.x) / 2
+    ay = hi.y if anchor.startswith("back") else (lo.y + hi.y) / 2   # back = +y (the front looks to -y)
+    az = (lo.z + hi.z) / 2 if anchor == "back" else hi.z if anchor == "top" else lo.z  # "back-bottom": back face, bottom edge
+    for o in roots:
+        o.location -= mathutils.Vector((ax, ay, az))
+    if spec.get("stretch"):  # scale each axis to its own size (only for models where that still looks right)
+        pivot.scale = tuple(want[key] * S / v if key in want and v > 0 else k
+                            for key, v in (("w", dims.x), ("d", dims.y), ("h", dims.z)))
+    else:
+        pivot.scale = (k, k, k)
+    f = spec.get("facing", "+y")
+    fdir = {"+x": (1, 0), "-x": (-1, 0), "+y": (0, 1), "-y": (0, -1)}.get(f) if isinstance(f, str) else None
+    if fdir is None:
+        fdir = (math.cos(math.radians(float(f))), math.sin(math.radians(float(f))))
+    # plan (x, y) -> Blender (x, -y); the model's front looks to Blender -y (angle -90 deg)
+    target = math.atan2(-fdir[1], fdir[0])
+    pivot.rotation_euler = (0, 0, target - math.atan2(-1, 0) + math.radians(spec.get("rotate", 0)))
+    x, y, z = spec["at"]
+    pivot.location = (x * S, -y * S, z * S)
+    for name in spec.get("hide", []):
+        ob = col.objects.get(name)
+        if ob:
+            bpy.data.objects.remove(ob, do_unlink=True)
+    print(f"asset {spec['asset']}: schaal {k:.3f}, {len(meshes)} meshes")
+
+
+# ---------------------------------------------------------------- inrichting: kitchen, tiles, models (per design)
+# HUIS_INRICHTING: a json file with the design's inrichting (set by build-site.mjs); otherwise the basis design's.
+import inrichting  # noqa: E402
+
+inr_path = os.environ.get("HUIS_INRICHTING")
+if inr_path:
+    inr = json.load(open(inr_path, encoding="utf-8"))
+else:
+    inr = json.load(open(os.path.join(os.path.dirname(HERE), "ontwerpen", "basis.json"), encoding="utf-8"))["inrichting"]
+house_objects = set(col.objects)
+inrichting.build(inr, {"obox": obox, "abox": abox, "mat": mat, "Part": detail.Part, "col": col, "M": M,
+                       "place_asset": place_asset})
+inrichting_objects = set(col.objects) - house_objects
+
 # ---------------------------------------------------------------- ceiling (toggled in the viewer)
 H = plan.get("wallHeight", 260)
 abox("Plafond hoofdgebouw", -20, -30, 460, 965, H, H + 10, M["plafond"])
 abox("Plafond aanbouw", 192, 965, 460, 1235, H, H + 10, M["plafond"])
 
 # ---------------------------------------------------------------- export
+# HUIS_PART: "huis" (walls, doors, stairs, ... shared by all designs), "inrichting" (this design's furnishing)
+# or "all" (both, for the single-file huis.html)
+part = os.environ.get("HUIS_PART", "all")
 bpy.ops.object.select_all(action="DESELECT")
 for ob in col.objects:  # export only the model, not whatever else is in the scene
     ob.hide_set(False)
-    ob.select_set(True)
+    is_inr = ob in inrichting_objects
+    ob.select_set(part == "all" or (part == "inrichting") == is_inr)
 # HUIS_OUT: where build-site.mjs wants this design's model; otherwise huis.glb (+ huis.blend) next to this script.
 # Draco-compressed geometry: a fraction of the size, the viewer decodes it with three.js' DRACOLoader.
 out = os.environ.get("HUIS_OUT")
 glb = out or os.path.join(HERE, "huis.glb")
+# downloaded models often carry 2k-4k textures: cap them at 1024 px (plenty at room scale), exported as WebP
+for img in bpy.data.images:
+    w, h = img.size[:]
+    if max(w, h) > 1024:
+        f = 1024 / max(w, h)
+        img.scale(max(1, int(w * f)), max(1, int(h * f)))
 bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_apply=True, export_yup=True,
                           use_selection=True, export_extras=True,
-                          export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7)
+                          export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7,
+                          export_image_format="WEBP", export_image_quality=85)
 if not out:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "huis.blend"))
 print(f"MODEL OK: {glb} ({os.path.getsize(glb) // 1024} kB)")

@@ -1,0 +1,212 @@
+{
+  "name": "Moderne greeploze keuken",
+  "description": "Vrije indeling: greeploos kasjmier, open planken, koelkastkolom.",
+  "order": 20,
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  },
+  "inrichting": {
+    "keuken": [
+      {
+        "langs": {
+          "x": 440,
+          "y": 770,
+          "richting": "+y",
+          "kijkt": "-x"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "deur"
+          },
+          {
+            "breedte": 45,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 60,
+            "indeling": "hoog"
+          }
+        ],
+        "bovenkasten": [
+          {
+            "van": -55,
+            "breedte": 160,
+            "type": "plank",
+            "hoogte": 150
+          },
+          {
+            "van": -55,
+            "breedte": 160,
+            "type": "plank",
+            "hoogte": 185
+          }
+        ],
+        "kleuren": {
+          "kast": "#bdb4a6",
+          "front": "#cfc7ba",
+          "werkblad": "#3b3936",
+          "plint": "#2a2927",
+          "plank": "#b38b62",
+          "greeplijst": "#2a2927"
+        },
+        "greep": "geen",
+        "werkblad": {
+          "dikte": 2,
+          "diepte": 62,
+          "van": -60,
+          "tot": 105
+        },
+        "spoelbak": {
+          "midden": 30,
+          "gat": [
+            38,
+            36
+          ]
+        }
+      },
+      {
+        "langs": {
+          "x": 440,
+          "y": 710,
+          "richting": "-x",
+          "kijkt": "+y"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "hoek"
+          },
+          {
+            "breedte": 70,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 50,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 42,
+            "indeling": "deur"
+          }
+        ],
+        "bovenkasten": [],
+        "kleuren": {
+          "kast": "#bdb4a6",
+          "front": "#cfc7ba",
+          "werkblad": "#3b3936",
+          "plint": "#2a2927",
+          "plank": "#b38b62",
+          "greeplijst": "#2a2927"
+        },
+        "greep": "geen",
+        "werkblad": {
+          "dikte": 2,
+          "diepte": 62,
+          "van": 62,
+          "tot": 222
+        }
+      }
+    ],
+    "tegels": [
+      {
+        "rect": [
+          439,
+          710,
+          440,
+          875
+        ],
+        "hoogte": [
+          89,
+          150
+        ],
+        "kleur": "#ede8e0",
+        "patroon": "staand"
+      },
+      {
+        "rect": [
+          218,
+          710,
+          440,
+          711
+        ],
+        "hoogte": [
+          89,
+          150
+        ],
+        "kleur": "#ede8e0",
+        "patroon": "staand"
+      }
+    ],
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          800,
+          89.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          800,
+          89.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "rotate": -90,
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ]
+      },
+      {
+        "asset": "kookplaat-afzuiging",
+        "at": [
+          345,
+          741,
+          89
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 78
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "plant-pothos",
+        "at": [
+          432,
+          745,
+          153
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 30
+        },
+        "anchor": "bottom"
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "name": "Hoekkeuken met koelkast",
+  "description": "Keukenblok om de hoek, met inductiekookplaat.",
+  "order": 10,
+  "extends": "basis",
+  "inrichting": {
+    "keuken": [
+      {
+        "langs": {
+          "x": 440,
+          "y": 770,
+          "richting": "+y",
+          "kijkt": "-x"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "lade+deur"
+          },
+          {
+            "breedte": 50,
+            "indeling": "deur"
+          },
+          {
+            "breedte": 55,
+            "indeling": "lade+deur"
+          }
+        ],
+        "bovenkasten": [
+          {
+            "van": 0,
+            "breedte": 60
+          },
+          {
+            "van": 103,
+            "breedte": 62
+          }
+        ],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "overstek": 2,
+          "diepte": 62,
+          "van": -60
+        },
+        "spoelbak": {
+          "midden": 85,
+          "gat": [
+            38,
+            36
+          ]
+        }
+      },
+      {
+        "langs": {
+          "x": 440,
+          "y": 710,
+          "richting": "-x",
+          "kijkt": "+y"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "hoek"
+          },
+          {
+            "breedte": 60,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 42,
+            "indeling": "deur"
+          }
+        ],
+        "bovenkasten": [],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "diepte": 62,
+          "van": 62,
+          "tot": 162
+        }
+      }
+    ],
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          855,
+          90.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          855,
+          90.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ],
+        "rotate": -90
+      },
+      {
+        "asset": "kookplaat-inductie",
+        "at": [
+          350,
+          741,
+          90
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 58
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "afzuigkap-schouw",
+        "at": [
+          350,
+          710,
+          155
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 60,
+          "d": 48,
+          "h": 105
+        },
+        "stretch": true,
+        "anchor": "back-bottom"
+      },
+      {
+        "asset": "koelkast-zwart",
+        "at": [
+          248,
+          711,
+          0
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 60,
+          "h": 185
+        },
+        "anchor": "back-bottom"
+      }
+    ]
+  },
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "huis-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs --tailscale",
+    "build": "node build-site.mjs",
+    "serve": "node serve.mjs",
+    "deploy": "node deploy.mjs"
+  }
+}

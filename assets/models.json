@@ -1,0 +1,84 @@
+{
+  "kraan-boog": {
+    "name": "Mixer",
+    "uid": "224b2e1336b641d4b8f3414260dc5522",
+    "url": "https://sketchfab.com/3d-models/mixer-224b2e1336b641d4b8f3414260dc5522",
+    "author": "GeneGrad",
+    "authorUrl": "https://sketchfab.com/GeneGrad",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "faces": 66592,
+    "added": "2026-12-07"
+  },
+  "afzuigkap-schouw": {
+    "name": "Range Hood (Kitchen Hood)",
+    "uid": "e846cb48e88446808af55976ff76b1da",
+    "url": "https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da",
+    "author": "govindu94",
+    "authorUrl": "https://sketchfab.com/govindu94",
+    "license": "CC Attribution",
+    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
+    "faces": 8336,
+    "added": "2026-12-07"
+  },
+  "spoelbak-enkel": {
+    "source": "blenderkit",
+    "name": "Sink",
+    "ref": "bk:6c2b5177-98ae-4be0-a375-a2900632ee7c",
+    "url": "https://www.blendkit.com/asset-gallery-detail/6c2b5177-98ae-4be0-a375-a2900632ee7c/",
+    "author": "A W",
+    "license": "royalty_free",
+    "faces": 3875,
+    "added": "2026-12-07"
+  },
+  "koelkast-zwart": {
+    "source": "blenderkit",
+    "name": "Refrigerator",
+    "ref": "bk:bdc31d4c-3879-4c46-a42d-2273d5ad82f3",
+    "url": "https://www.blendkit.com/asset-gallery-detail/bdc31d4c-3879-4c46-a42d-2273d5ad82f3/",
+    "author": "Russo 3D",
+    "license": "royalty_free",
+    "faces": 4317,
+    "added": "2026-12-07"
+  },
+  "kookplaat-inductie": {
+    "source": "blenderkit",
+    "name": "Thermador Black Glass Induction Cooktop",
+    "ref": "bk:7a0c0b10-2fbb-4e34-9452-9437c2bde9ed",
+    "url": "https://www.blendkit.com/asset-gallery-detail/7a0c0b10-2fbb-4e34-9452-9437c2bde9ed/",
+    "author": "Sepehr Abbasi",
+    "license": "royalty_free",
+    "faces": 451,
+    "added": "2026-12-07"
+  },
+  "plantenzuil-zwart": {
+    "source": "blenderkit",
+    "name": "Modern Plant Stand",
+    "ref": "bk:3c5cc2c7-a6c6-445d-9c8e-1d3d186e30ec",
+    "url": "https://www.blendkit.com/asset-gallery-detail/3c5cc2c7-a6c6-445d-9c8e-1d3d186e30ec/",
+    "author": "Levi Magony",
+    "license": "royalty_free",
+    "faces": 630,
+    "added": "2026-12-08"
+  },
+  "plant-pothos": {
+    "source": "sketchfab",
+    "name": "[FREE] Pothos Potted Plant - Money Plant",
+    "ref": "sf:e9832f38484f4f85b3f9081b51fa3799",
+    "url": "https://sketchfab.com/3d-models/free-pothos-potted-plant-money-plant-e9832f38484f4f85b3f9081b51fa3799",
+    "author": "AllQuad",
+    "license": "CC Attribution",
+    "faces": 15744,
+    "added": "2026-12-08"
+  },
+  "kookplaat-afzuiging": {
+    "source": "sketchfab",
+    "name": "Bosch Series 6 Induction Hob With Extractor",
+    "ref": "sf:87ba25dddee44f6da9dc35bac1bfd015",
+    "url": "https://sketchfab.com/3d-models/bosch-series-6-induction-hob-with-extractor-87ba25dddee44f6da9dc35bac1bfd015",
+    "author": "3dvisualisierung",
+    "license": "CC Attribution",
+    "faces": 10057,
+    "added": "2026-12-08"
+  }
+}

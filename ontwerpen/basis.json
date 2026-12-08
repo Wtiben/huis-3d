@@ -1,6 +1,166 @@
 {
   "name": "Huidige situatie",
-  "description": "De benedenverdieping zoals hij nu is: bestaande keuken, grijs laminaat, cv-ketel in de bijkeuken.",
+  "description": "De benedenverdieping zoals hij nu is.",
   "order": 0,
-  "patch": {}
+  "inrichting": {
+    "keuken": {
+      "langs": {
+        "x": 440,
+        "y": 770,
+        "richting": "+y",
+        "kijkt": "-x"
+      },
+      "onderkasten": [
+        {
+          "breedte": 60,
+          "indeling": "lade+deur"
+        },
+        {
+          "breedte": 50,
+          "indeling": "deur"
+        },
+        {
+          "breedte": 55,
+          "indeling": "lade+deur"
+        }
+      ],
+      "bovenkasten": [
+        {
+          "van": 0,
+          "breedte": 60
+        },
+        {
+          "van": 103,
+          "breedte": 62
+        }
+      ],
+      "kleuren": {
+        "kast": "#73767c",
+        "front": "#828489",
+        "werkblad": "#38383b",
+        "plint": "#303030"
+      },
+      "greep": "staaf",
+      "werkblad": {
+        "dikte": 3,
+        "overstek": 2,
+        "diepte": 62
+      },
+      "spoelbak": {
+        "midden": 85,
+        "gat": [
+          38,
+          36
+        ]
+      }
+    },
+    "tegels": [
+      {
+        "rect": [
+          439,
+          710,
+          440,
+          935
+        ],
+        "hoogte": [
+          0,
+          150
+        ],
+        "kleur": "#ffffff"
+      },
+      {
+        "rect": [
+          218,
+          710,
+          440,
+          711
+        ],
+        "hoogte": [
+          0,
+          150
+        ],
+        "kleur": "#ffffff"
+      },
+      {
+        "rect": [
+          350,
+          934,
+          440,
+          935
+        ],
+        "hoogte": [
+          0,
+          150
+        ],
+        "kleur": "#ffffff"
+      }
+    ],
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          855,
+          90.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          855,
+          90.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ],
+        "rotate": -90
+      },
+      {
+        "asset": "afzuigkap-schouw",
+        "at": [
+          440,
+          741,
+          150
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 64,
+          "d": 48,
+          "h": 71
+        },
+        "anchor": "back-bottom",
+        "hide": [
+          "afzuigkap kap",
+          "afzuigkap schouw"
+        ],
+        "stretch": true
+      }
+    ]
+  },
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  }
 }

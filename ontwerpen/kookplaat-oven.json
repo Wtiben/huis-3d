@@ -1,0 +1,184 @@
+{
+  "name": "Kookplaat en oven onder de kap",
+  "description": "Huidige keuken, met kookplaat, inbouwoven en koelkast.",
+  "order": 5,
+  "extends": "basis",
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  },
+  "inrichting": {
+    "keuken": {
+      "langs": {
+        "x": 440,
+        "y": 710,
+        "richting": "+y",
+        "kijkt": "-x"
+      },
+      "onderkasten": [
+        {
+          "breedte": 60,
+          "indeling": "oven"
+        },
+        {
+          "breedte": 60,
+          "indeling": "lade+deur"
+        },
+        {
+          "breedte": 50,
+          "indeling": "deur"
+        },
+        {
+          "breedte": 55,
+          "indeling": "lade+deur"
+        }
+      ],
+      "bovenkasten": [
+        {
+          "van": 60,
+          "breedte": 60
+        },
+        {
+          "van": 163,
+          "breedte": 62
+        }
+      ],
+      "kleuren": {
+        "kast": "#73767c",
+        "front": "#828489",
+        "werkblad": "#38383b",
+        "plint": "#303030"
+      },
+      "greep": "staaf",
+      "werkblad": {
+        "dikte": 3,
+        "overstek": 2,
+        "diepte": 62
+      },
+      "spoelbak": {
+        "midden": 145,
+        "gat": [
+          38,
+          36
+        ]
+      }
+    },
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          855,
+          90.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          855,
+          90.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ],
+        "rotate": -90
+      },
+      {
+        "asset": "afzuigkap-schouw",
+        "at": [
+          440,
+          741,
+          150
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 64,
+          "d": 48,
+          "h": 71
+        },
+        "anchor": "back-bottom",
+        "hide": [
+          "afzuigkap kap",
+          "afzuigkap schouw"
+        ],
+        "stretch": true
+      },
+      {
+        "asset": "kookplaat-inductie",
+        "at": [
+          409,
+          745,
+          90
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 58
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "koelkast-zwart",
+        "at": [
+          248,
+          711,
+          0
+        ],
+        "facing": "+y",
+        "size": {
+          "w": 60,
+          "h": 185
+        },
+        "anchor": "back-bottom"
+      },
+      {
+        "asset": "plantenzuil-zwart",
+        "at": [
+          226.5,
+          918,
+          0
+        ],
+        "facing": "-y",
+        "size": {
+          "w": 26,
+          "h": 95
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "plant-pothos",
+        "at": [
+          226.5,
+          918,
+          95
+        ],
+        "facing": "-y",
+        "size": {
+          "h": 42
+        },
+        "anchor": "bottom"
+      }
+    ]
+  }
+}

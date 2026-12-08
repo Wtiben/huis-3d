@@ -13,3 +13,6 @@ __pycache__/
 plattegrond/huis.glb
 plattegrond/huis.html
 plattegrond/huis.blend
+
+# playwright-cli session files
+.playwright-cli/
