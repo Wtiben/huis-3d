@@ -80,5 +80,15 @@
     "license": "CC Attribution",
     "faces": 10057,
     "added": "2026-12-08"
+  },
+  "barkruk-zwart": {
+    "source": "blenderkit",
+    "name": "Black Bar Stool",
+    "ref": "bk:cc775aa8-7710-437a-baa0-4e057300698e",
+    "url": "https://www.blendkit.com/asset-gallery-detail/cc775aa8-7710-437a-baa0-4e057300698e/",
+    "author": "GLL3D Gill",
+    "license": "royalty_free",
+    "faces": 1862,
+    "added": "2026-12-08"
   }
 }

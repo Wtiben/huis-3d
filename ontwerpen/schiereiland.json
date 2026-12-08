@@ -1,0 +1,233 @@
+{
+  "name": "Schiereiland met barkrukken",
+  "description": "Kookplaat en oven onder de kap, schiereiland bij de doorgang, inbouwkoelkast achterin.",
+  "order": 30,
+  "extends": "basis",
+  "thumb": {
+    "cam": [
+      -2.2,
+      2.7,
+      8.6,
+      3.3,
+      0.9,
+      8.2
+    ]
+  },
+  "inrichting": {
+    "keuken": [
+      {
+        "langs": {
+          "x": 440,
+          "y": 710,
+          "richting": "+y",
+          "kijkt": "-x"
+        },
+        "onderkasten": [
+          {
+            "breedte": 60,
+            "indeling": "oven"
+          },
+          {
+            "breedte": 60,
+            "indeling": "lade+deur"
+          },
+          {
+            "breedte": 45,
+            "indeling": "deur"
+          },
+          {
+            "breedte": 60,
+            "indeling": "hoog"
+          }
+        ],
+        "bovenkasten": [
+          {
+            "van": 60,
+            "breedte": 60
+          }
+        ],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "overstek": 2,
+          "diepte": 62,
+          "tot": 165
+        },
+        "spoelbak": {
+          "midden": 137,
+          "gat": [
+            38,
+            36
+          ]
+        }
+      },
+      {
+        "langs": {
+          "x": 218,
+          "y": 710,
+          "richting": "+y",
+          "kijkt": "+x"
+        },
+        "onderkasten": [
+          {
+            "breedte": 50,
+            "indeling": "laden"
+          },
+          {
+            "breedte": 50,
+            "indeling": "deur"
+          }
+        ],
+        "bovenkasten": [],
+        "kleuren": {
+          "kast": "#73767c",
+          "front": "#828489",
+          "werkblad": "#38383b",
+          "plint": "#303030"
+        },
+        "greep": "staaf",
+        "werkblad": {
+          "dikte": 3,
+          "diepte": 62,
+          "van": 0,
+          "tot": 100
+        }
+      }
+    ],
+    "assets": [
+      {
+        "asset": "spoelbak-enkel",
+        "at": [
+          408,
+          847,
+          90.4
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 44,
+          "d": 42
+        },
+        "anchor": "top",
+        "hide": [
+          "spoelbak"
+        ]
+      },
+      {
+        "asset": "kraan-boog",
+        "at": [
+          426,
+          847,
+          90.5
+        ],
+        "facing": "-x",
+        "size": {
+          "h": 38
+        },
+        "anchor": "bottom",
+        "hide": [
+          "kraan voet",
+          "kraan uitloop"
+        ],
+        "rotate": -90
+      },
+      {
+        "asset": "afzuigkap-schouw",
+        "at": [
+          440,
+          741,
+          150
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 64,
+          "d": 48,
+          "h": 71
+        },
+        "anchor": "back-bottom",
+        "hide": [
+          "afzuigkap kap",
+          "afzuigkap schouw"
+        ],
+        "stretch": true
+      },
+      {
+        "asset": "kookplaat-inductie",
+        "at": [
+          409,
+          745,
+          90
+        ],
+        "facing": "-x",
+        "size": {
+          "w": 58
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "plantenzuil-zwart",
+        "at": [
+          226.5,
+          918,
+          0
+        ],
+        "facing": "-y",
+        "size": {
+          "w": 26,
+          "h": 95
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "plant-pothos",
+        "at": [
+          226.5,
+          918,
+          95
+        ],
+        "facing": "-y",
+        "size": {
+          "h": 42
+        },
+        "anchor": "bottom"
+      },
+      {
+        "asset": "barkruk-zwart",
+        "at": [
+          196,
+          735,
+          0
+        ],
+        "facing": "+x",
+        "size": {
+          "w": 33,
+          "d": 33,
+          "h": 76
+        },
+        "stretch": true,
+        "anchor": "bottom"
+      },
+      {
+        "asset": "barkruk-zwart",
+        "at": [
+          196,
+          787,
+          0
+        ],
+        "facing": "+x",
+        "size": {
+          "w": 33,
+          "d": 33,
+          "h": 76
+        },
+        "stretch": true,
+        "anchor": "bottom"
+      }
+    ]
+  }
+}

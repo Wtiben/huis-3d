@@ -13,7 +13,8 @@ build_model.py builds the house (shared by every design) and calls build() here 
                                                                        # "type": "plank" = open shelf ("hoogte": z)
     "kleuren": { "kast": "#73767c", "front": "#828489", "werkblad": "#38383b", "plint": "#303030" },
     "greep": "staaf" | "geen",
-    "werkblad": { "dikte": 3, "overstek": 2, "diepte": 62, "van": -2, "tot": 165 },  # van/tot: cm along the run
+    "werkblad": { "dikte": 3, "overstek": 2, "diepte": 62, "van": -2, "tot": 165, "achter": 0 },  # van/tot: cm along
+                                                                       # the run; achter: overhang behind (island seating)
     "spoelbak": { "midden": 85, "gat": [38, 36] }                      # cm along the run; hole size (run x depth)
   },
   "tegels": [ { "rect": [x0, y0, x1, y1], "hoogte": [0, 150], "kleur": "#ffffff", "patroon": "vierkant" | "metro" | "staand" } ],
@@ -182,7 +183,9 @@ def build_kitchen(k, obox, colour_mat, Part, col, M, prefix=""):
                 # recessed grip rail under the counter (and above doors of drawer+door units)
                 rbox(f"greeplijst {i}", s, s + u["breedte"], depth - 1, depth + 0.2, top - 4, top - 0.5, m_gap)
             s += u["breedte"]
-        with_hole("aanrechtblad", wb.get("van", -wb_over), wb.get("tot", run), 0, wb_depth, top, top + wb_t, m_blad, hole)
+        # "achter": overhang at the back (a peninsula/island with stools on the other side), its back closed by a panel
+        achter = wb.get("achter", 0)
+        with_hole("aanrechtblad", wb.get("van", -wb_over), wb.get("tot", run), -achter, wb_depth, top, top + wb_t, m_blad, hole)
         if sp:  # simple sink and tap; a sink/tap model in "assets" removes them with "hide"
             hs0, hs1, ht0, ht1 = hole
             rbox("spoelbak", hs0 - 2, hs1 + 2, ht0 - 2, ht1 + 2, top + wb_t - 0.4, top + wb_t + 0.4, M["rvs"])
